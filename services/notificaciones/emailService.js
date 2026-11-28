@@ -231,7 +231,7 @@ const sendRecoveryEmail = async (usuario, codigo) => {
 };
 
 // Envía el enlace para confirmar una cuenta creada mediante el formulario de registro.
-const sendConfirmationEmail = async (registro) => {
+const sendConfirmationEmail = async (registro, { adminCreated = false } = {}) => {
     const nombre = nombreCompleto(registro);
     const backendUrl = new URL(process.env.BACKEND_URL || "http://localhost");
     const localHosts = ["localhost", "127.0.0.1", "[::1]"];
@@ -241,7 +241,7 @@ const sendConfirmationEmail = async (registro) => {
     }
 
     const confirmationUrl = new URL(
-        `/auth/confirm-register/${encodeURIComponent(registro.token)}`,
+        `/auth/${adminCreated ? 'confirm-admin' : 'confirm-register'}/${encodeURIComponent(registro.token)}`,
         backendUrl.origin
     ).toString();
 
@@ -332,7 +332,7 @@ const sendConfirmationEmail = async (registro) => {
                                 font-size: 16px;
                                 font-weight: bold;
                             ">
-                                Confirmar mi cuenta
+                                ${adminCreated ? 'Crear contraseña y activar cuenta' : 'Confirmar mi cuenta'}
                             </a>
 
                         </div>

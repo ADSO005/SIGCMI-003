@@ -59,7 +59,10 @@ html(lang="es")
                         include includes/contacto.pug
                         include includes/datosPaciente.pug
                         include includes/datosMedico.pug
-                        include includes/seguridad.pug
+                        if modoEdicion
+                            include includes/seguridad.pug
+                        else
+                            p(class="mb-8 text-sm text-slate-600") El usuario recibirá un enlace para crear su contraseña y activar su cuenta.
                         include includes/acciones.pug
 
         dialog#alertaError(
