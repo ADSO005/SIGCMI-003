@@ -13,6 +13,7 @@ import {
 import {
     mostrarFormularioUsuario,
     registrarUsuario,
+    reenviarConfirmacion,
     mostrarFormularioEditarUsuario,
     actualizarUsuarioCompleto,
     fijarRol,
@@ -109,6 +110,8 @@ router.post(
     role(1),
     registrarUsuario
 );
+
+router.post('/usuarios/:id/reenviar-confirmacion', auth, role(1), reenviarConfirmacion);
 
 router.get(
     "/usuarios/:id/editar",

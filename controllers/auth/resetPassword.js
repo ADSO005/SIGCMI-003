@@ -111,10 +111,7 @@ const resetPassword = async (req, res) => {
         const [tokenConsumido] = await Usuario.update(
             {
                 password: passwordHash,
-                token_reset: null,
-                codigo: null,
-                codigo_expira: null,
-                codigo_intentos: 0
+                token_reset: null
             },
             {
                 where: {

@@ -1,4 +1,4 @@
-import { appointmentEmailTemplate, diagnosisEmailTemplate } from './paciente/appointmentEmailTemplate.js';
+import { appointmentEmailTemplate, diagnosisEmailTemplate } from '../paciente/appointmentEmailTemplate.js';
 
 // Envía los correos de autenticación y citas mediante la API HTTPS de Resend.
 const transporter = {
@@ -78,7 +78,7 @@ const sendCancellationCodeEmail = async (usuario, codigo, cita) => {
         from: process.env.EMAIL_FROM,
         to: usuario.correo,
         subject: "Código para cancelar tu cita - SIGCMI",
-        text: `Hola ${usuario.nombres || ""}. Tu código para confirmar la cancelación de la cita del ${fecha} a las ${hora} es ${codigo}. Vence en 10 minutos.`,
+        text: `Hola ${usuario.nombres || ""}. Tu código para confirmar la cancelación de la cita del ${fecha} a las ${hora} es ${codigo}. Vence en 5 minutos.`,
         html: appointmentEmailTemplate({ titulo: 'Confirma la cancelación de tu cita', saludo: usuario.nombres ? `Hola, ${usuario.nombres}.` : 'Hola.', mensaje: 'Ingresa el código para confirmar la cancelación de tu cita', fecha, hora, codigo })
     });
 };
@@ -98,13 +98,13 @@ const sendAppointmentIdentityCodeEmail = async (usuario, codigo, accion, cita) =
         from: process.env.EMAIL_FROM,
         to: usuario.correo,
         subject: asunto,
-        text: `Hola ${usuario.nombres || ""}. Tu código para ${accionTexto} la cita del ${fecha} a las ${hora} es ${codigo}. Vence en 10 minutos.`,
+        text: `Hola ${usuario.nombres || ""}. Tu código para ${accionTexto} la cita del ${fecha} a las ${hora} es ${codigo}. Vence en 5 minutos.`,
         html: appointmentEmailTemplate({ titulo: asunto, saludo: usuario.nombres ? `Hola, ${usuario.nombres}.` : 'Hola.', mensaje: `Ingresa el código para ${accionTexto} tu cita`, fecha, hora, codigo })
     });
 };
 
 // Envía el código OTP de recuperación de contraseña al correo del usuario.
-const sendRecoveryEmail = async (usuario) => {
+const sendRecoveryEmail = async (usuario, codigo) => {
     const nombre = nombreCompleto(usuario);
     const saludo = nombre ? `Hola, ${nombre}.` : "Hola.";
 
@@ -180,9 +180,9 @@ const sendRecoveryEmail = async (usuario) => {
                         ">
                             Tu código de verificación es:
 
-                            <h1>${usuario.codigo}</h1>
+                            <h1>${codigo}</h1>
 
-                            Este código tiene una validez de 15 minutos.
+                            Este código tiene una validez de 5 minutos.
                         </p>
 
                         <!-- Mensaje de seguridad -->
@@ -231,7 +231,7 @@ const sendRecoveryEmail = async (usuario) => {
 };
 
 // Envía el enlace para confirmar una cuenta creada mediante el formulario de registro.
-const sendConfirmationEmail = async (registro) => {
+const sendConfirmationEmail = async (registro, { adminCreated = false } = {}) => {
     const nombre = nombreCompleto(registro);
     const backendUrl = new URL(process.env.BACKEND_URL || "http://localhost");
     const localHosts = ["localhost", "127.0.0.1", "[::1]"];
@@ -241,7 +241,7 @@ const sendConfirmationEmail = async (registro) => {
     }
 
     const confirmationUrl = new URL(
-        `/auth/confirm-register/${encodeURIComponent(registro.token)}`,
+        `/auth/${adminCreated ? 'confirm-admin' : 'confirm-register'}/${encodeURIComponent(registro.token)}`,
         backendUrl.origin
     ).toString();
 
@@ -332,7 +332,7 @@ const sendConfirmationEmail = async (registro) => {
                                 font-size: 16px;
                                 font-weight: bold;
                             ">
-                                Confirmar mi cuenta
+                                ${adminCreated ? 'Crear contraseña y activar cuenta' : 'Confirmar mi cuenta'}
                             </a>
 
                         </div>

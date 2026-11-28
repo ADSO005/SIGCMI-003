@@ -3,7 +3,7 @@ import { Op, QueryTypes } from 'sequelize';
 import db from '../../config/db.js';
 import { Cita, EstadoCita, Paciente, Usuario, Diagnostico } from '../../models/index.js';
 import ConfiguracionNotificacion from '../../models/ConfiguracionNotificacion.js';
-import { sendAppointmentNotificationEmail, sendDiagnosisNotificationEmail } from '../emailService.js';
+import { sendAppointmentNotificationEmail, sendDiagnosisNotificationEmail } from '../notificaciones/emailService.js';
 
 const EVENTOS = new Set(['recordatorio_24h', 'recordatorio_1h', 'nuevo_diagnostico']);
 const MINUTO = 60_000;

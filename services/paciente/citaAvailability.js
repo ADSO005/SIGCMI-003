@@ -1,6 +1,6 @@
 import { Op } from 'sequelize'
-import { Cita, EstadoCita, Horario } from '../models/index.js'
-import { ESTADOS_CITA_ACTIVA } from './estadosCita.js'
+import { Cita, EstadoCita, Horario } from '../../models/index.js'
+import { ESTADOS_CITA_ACTIVA } from '../estadosCita.js'
 
 const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado']
 export const HORAS_CITA = Object.freeze([

@@ -73,7 +73,7 @@ export const listarUsuarios = async (req, res) => {
         res.render("viewsAdmin/usuarios/index", {
 
             usuarios: req.usuario,
-
+            confirmacionReenviada: req.query.confirmacion === 'reenviada',
             usuariosLista
 
         });

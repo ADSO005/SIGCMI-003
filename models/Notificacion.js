@@ -15,11 +15,6 @@ const Notificacion = db.define(
             allowNull: false,
         },
 
-        plantilla_id: {
-            type: DataTypes.INTEGER,
-            allowNull: true,
-        },
-
         enviado_por: {
             type: DataTypes.INTEGER,
             allowNull: true,

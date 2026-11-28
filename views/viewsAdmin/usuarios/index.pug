@@ -46,6 +46,9 @@ html(lang="es")
                         = new Date().toLocaleDateString("es-CO")
 
 
+                if confirmacionReenviada
+                    p(role="status" class="mt-5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800") Se envió nuevamente el enlace de confirmación.
+
                 div(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6")
 
                     div(class="bg-white border border-slate-100 rounded-2xl shadow-sm p-5")
@@ -251,7 +254,9 @@ html(lang="es")
 
                                             td(class="px-6 py-4")
 
-                                                if usuario.estado
+                                                if !usuario.confirmado && usuario.estado
+                                                    span(class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold") Pendiente de confirmación
+                                                else if usuario.estado
 
                                                     span(class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold")
                                                         | Activo
@@ -273,6 +278,11 @@ html(lang="es")
                                             td(class="px-6 py-4")
 
                                                 div(class="flex justify-center gap-2")
+
+                                                    if !usuario.confirmado && usuario.estado
+                                                        form(method="post" action=`/admin/usuarios/${usuario.id}/reenviar-confirmacion`)
+                                                            button(type="submit" class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition" title="Reenviar confirmación" aria-label="Reenviar confirmación")
+                                                                i(class="fa-solid fa-envelope")
 
                                                     a(
                                                         href=`/admin/usuarios/${usuario.id}/editar`
