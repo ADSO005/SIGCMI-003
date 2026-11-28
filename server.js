@@ -4,7 +4,6 @@ import app from "./app.js";
 import db from "./config/db.js";
 
 import userRoutes from "./routes/auth/userRoutes.js";
-import { mostrarHomepage } from "./controllers/auth/homepage.js";
 import adminRoutes from "./routes/admin/adminRoutes.js";
 import medicoRoutes from "./routes/medico/medicoRoutes.js";
 import pacienteRoutes from "./routes/paciente/pacienteRoutes.js";
@@ -14,6 +13,7 @@ import asociarModelos from "./models/asociaciones.js";
 import whatsappRoutes from "./routes/whatsapp/whatsappRoutes.js";
 import { startAppointmentReminders } from "./services/paciente/appointmentReminders.js";
 import { iniciarRecordatorios } from "./services/notificaciones/recordatorios.js";
+import { startPendingRegistrationCleanup } from "./services/auth/pendingRegistrationCleanup.js";
 // =====================================
 // ASOCIACIONES DE SEQUELIZE
 // =====================================
@@ -26,8 +26,6 @@ asociarModelos();
 // =====================================
 // RUTAS
 // =====================================
-
-app.get(["/", "/homepage"], mostrarHomepage);
 
 app.use("/auth", userRoutes);
 app.use("/admin", adminRoutes);
@@ -52,6 +50,7 @@ try {
         console.log(`🚀 Servidor ejecutándose en http://localhost:${PORT}`);
         startAppointmentReminders();
         iniciarRecordatorios();
+        startPendingRegistrationCleanup();
     });
 
 } catch (error) {

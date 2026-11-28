@@ -43,6 +43,12 @@ const Token = db.define(
             type: DataTypes.BOOLEAN,
             defaultValue: false,
         },
+
+        intentos: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
+        },
     },
     {
         tableName: "tokens",

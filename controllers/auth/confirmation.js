@@ -7,24 +7,15 @@ import db from "../../config/db.js";
 const confirmRegister = async (req, res) => {
   try {
     const { token } = req.params;
-    const registration = await RegistroPendiente.findOne({ where: { token } });
-
-    if (!registration) {
-      return res.render("login/auth/confirmation", {
-        titulo: "Confirmación de cuenta",
-        error: "El enlace de confirmación no es válido."
+    const result = await db.transaction(async (transaction) => {
+      const registration = await RegistroPendiente.findOne({
+        where: { token }, transaction, lock: transaction.LOCK.UPDATE
       });
-    }
-    if (registration.token_expira < new Date()) {
-      await registration.destroy();
-      return res.render("login/auth/confirmation", {
-        titulo: "Confirmación de cuenta",
-        error: "El enlace de confirmación ha expirado. Debes realizar el registro nuevamente."
-      });
-    }
-
-    const transaction = await db.transaction();
-    try {
+      if (!registration) return 'invalid';
+      if (registration.token_expira <= new Date()) {
+        await registration.destroy({ transaction });
+        return 'expired';
+      }
       const user = await Usuario.create({
         rol_id: 3,
         nombres: registration.nombres,
@@ -46,10 +37,15 @@ const confirmRegister = async (req, res) => {
       }, { transaction });
 
       await registration.destroy({ transaction });
-      await transaction.commit();
-    } catch (error) {
-      await transaction.rollback();
-      throw error;
+      return 'confirmed';
+    });
+    if (result !== 'confirmed') {
+      return res.render("login/auth/confirmation", {
+        titulo: "Confirmación de cuenta",
+        error: result === 'expired'
+          ? "El enlace de confirmación ha expirado. Debes realizar el registro nuevamente."
+          : "El enlace de confirmación no es válido."
+      });
     }
 
     return res.render("login/auth/login", {

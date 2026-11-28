@@ -24,6 +24,14 @@ test('fresh installation, model queries and doctor pages without weekly request 
     assert.ok(db.models.ConfiguracionWhatsApp, 'El modelo de configuración de WhatsApp debe estar registrado');
     const [tables] = await connection.query('SHOW TABLES');
     assert.equal(tables.some(row => Object.values(row).some(name => name.startsWith('solicitudes_horarios'))), false);
+    assert.equal(tables.some(row => Object.values(row).includes('plantillas_notificaciones')), false);
+    const [notificationColumns] = await connection.query('SHOW COLUMNS FROM notificaciones');
+    assert.equal(notificationColumns.some(column => column.Field === 'plantilla_id'), false);
+    const [userColumns] = await connection.query('SHOW COLUMNS FROM usuarios');
+    for (const name of ['token', 'codigo', 'codigo_expira', 'codigo_intentos', 'codigo_ultimo_envio', 'codigo_solicitudes', 'codigo_ventana_inicio']) {
+      assert.equal(userColumns.some(column => column.Field === name), false, `${name} ya no debe existir en usuarios`);
+    }
+    assert.ok(userColumns.some(column => column.Field === 'token_reset'));
     const [scheduleColumns] = await connection.query('SHOW COLUMNS FROM horarios');
     assert.equal(scheduleColumns.some(column => ['solicitud_detalle_id', 'sustituido_por_solicitud_id', 'vigente'].includes(column.Field)), false);
     const especialidad = await models.Especialidad.create({ nombre: 'Test ' + Date.now() });

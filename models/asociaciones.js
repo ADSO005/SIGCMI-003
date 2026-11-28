@@ -14,7 +14,6 @@ import Diagnostico from "./Diagnostico.js";
 import Prescripcion from "./Prescripcion.js";
 
 import Notificacion from "./Notificacion.js";
-import PlantillaNotificacion from "./PlantillaNotificacion.js";
 
 import ConfiguracionNotificacion from "./ConfiguracionNotificacion.js";
 import ColaNotificacion from "./ColaNotificacion.js";
@@ -264,19 +263,6 @@ export default function asociarModelos() {
     Notificacion.belongsTo(Usuario, {
         foreignKey: "enviado_por",
         as: "Remitente",
-    });
-
-
-    //--------------------------------------------------
-    // Plantilla -> Notificaciones
-    //--------------------------------------------------
-
-    PlantillaNotificacion.hasMany(Notificacion, {
-        foreignKey: "plantilla_id",
-    });
-
-    Notificacion.belongsTo(PlantillaNotificacion, {
-        foreignKey: "plantilla_id",
     });
 
 

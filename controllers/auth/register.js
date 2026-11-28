@@ -3,8 +3,9 @@ import RegistroPendiente from "../../models/RegistroPendiente.js";
 import bcrypt from "bcrypt";
 import generateToken from "../../helpers/generateToken.js";
 import { getPasswordPolicyError } from "../../helpers/passwordPolicy.js";
-import { sendConfirmationEmail } from "../../services/emailService.js";
+import { sendConfirmationEmail } from "../../services/notificaciones/emailService.js";
 import { contieneLenguajeInapropiado } from "../../utils/filtroLenguaje.js";
+import { deleteExpiredRegistrations } from "../../services/auth/pendingRegistrationCleanup.js";
 
 const normalizePersonName = (value) => typeof value === "string"
   ? value.trim().normalize("NFC").toLocaleLowerCase("es-CO")
@@ -146,6 +147,7 @@ const register = async (req, res) => {
     if (await Usuario.findOne({ where: { numero_documento: numeroDocumentoLimpio } })) {
       return renderDuplicateError("numeroDocumento", "Ya existe una cuenta con ese número de documento. Verifica este campo.");
     }
+    await deleteExpiredRegistrations();
     if (await RegistroPendiente.findOne({ where: { correo: correoLimpio } })) {
       return renderDuplicateError("email", "Ya existe una solicitud pendiente con este correo. Revisa tu bandeja de entrada.");
     }

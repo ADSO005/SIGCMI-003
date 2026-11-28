@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reminderType } from '../services/paciente/appointmentReminders.js';
-import { sendDiagnosisNotificationEmail } from '../services/emailService.js';
+import { sendDiagnosisNotificationEmail } from '../services/notificaciones/emailService.js';
 
 test('recordatorios respetan ventanas de Bogotá y rechazan horas inválidas', () => {
     const now = new Date('2026-11-27T12:00:00Z');
