@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import db from '../config/db.js';
-import RegistroPendiente from '../models/RegistroPendiente.js';
-import Usuario from '../models/Usuario.js';
-import { deleteExpiredRegistrations } from '../services/auth/pendingRegistrationCleanup.js';
-import { confirmRegister } from '../controllers/auth/confirmation.js';
+import db from '../../config/db.js';
+import RegistroPendiente from '../../models/RegistroPendiente.js';
+import Usuario from '../../models/Usuario.js';
+import { deleteExpiredRegistrations } from '../../services/auth/pendingRegistrationCleanup.js';
+import { confirmRegister } from '../../controllers/auth/confirmation.js';
 
 test('limpia registros vencidos y permite confirmar los vigentes', async () => {
     assert.match(process.env.DB_NAME || '', /_test$/, 'Se requiere una base aislada');

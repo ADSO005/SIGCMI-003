@@ -73,10 +73,6 @@ const Usuario = db.define(
             defaultValue: DataTypes.NOW,
         },
 
-        token_reset: {
-            type: DataTypes.STRING(36),
-            allowNull: true,
-        },
     },
     {
         tableName: "usuarios",

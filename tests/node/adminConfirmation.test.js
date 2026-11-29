@@ -1,15 +1,15 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import db from '../config/db.js';
-import Usuario from '../models/Usuario.js';
-import Token from '../models/Token.js';
-import Especialidad from '../models/Especialidad.js';
-import Medico from '../models/Medico.js';
-import Paciente from '../models/Paciente.js';
-import { registrarUsuario, reenviarConfirmacion } from '../controllers/admin/registrarUsuarioController.js';
-import { confirmAdminCreatedAccount, setAdminAccountPassword } from '../controllers/auth/confirmation.js';
-import { login } from '../controllers/auth/login.js';
+import db from '../../config/db.js';
+import Usuario from '../../models/Usuario.js';
+import Token from '../../models/Token.js';
+import Especialidad from '../../models/Especialidad.js';
+import Medico from '../../models/Medico.js';
+import Paciente from '../../models/Paciente.js';
+import { registrarUsuario, reenviarConfirmacion } from '../../controllers/admin/registrarUsuarioController.js';
+import { confirmAdminCreatedAccount, setAdminAccountPassword } from '../../controllers/auth/confirmation.js';
+import { login } from '../../controllers/auth/login.js';
 
 after(async () => db.close());
 

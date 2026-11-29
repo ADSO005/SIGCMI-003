@@ -25,7 +25,9 @@ const Token = db.define(
             type: DataTypes.ENUM(
                 "VERIFICACION",
                 "RECUPERAR_PASSWORD",
-                "CONFIRMAR_CUENTA_ADMIN"
+                "CONFIRMAR_CUENTA_ADMIN",
+                "SESION",
+                "CAMBIAR_PASSWORD"
             ),
             allowNull: false,
         },
