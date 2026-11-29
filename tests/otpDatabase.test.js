@@ -42,7 +42,7 @@ test('OTP persistente respeta propósito, reenvío, vencimiento y uso único', a
     }
 });
 
-test('recuperación envía OTP y genera token_reset después de verificarlo', async () => {
+test('recuperación envía OTP y registra el cambio de contraseña en tokens', async () => {
     assert.match(process.env.DB_NAME || '', /_test$/);
     const user = await Usuario.create({ rol_id: 3, nombres: 'Prueba', apellidos: 'Recuperacion', correo: 'recuperacion@test.invalid', numero_documento: 'RECOVERY-TEST', password: 'test' });
     const originalFetch = globalThis.fetch;
@@ -63,19 +63,27 @@ test('recuperación envía OTP y genera token_reset después de verificarlo', as
             redirect(path) { redirected = path; },
         });
         assert.equal(redirected, '/auth/reset-password');
-        assert.equal(cookie.name, '_reset_token');
-        assert.ok((await user.reload()).token_reset);
-        assert.equal((await Token.findOne({ where: { usuario_id: user.id_usuario } })).usado, true);
+        assert.equal(cookie.name, 'cookiePassword');
+        const resetRecord = await Token.findOne({ where: { usuario_id: user.id_usuario, tipo: 'CAMBIAR_PASSWORD' } });
+        assert.ok(resetRecord);
+        assert.equal(resetRecord.usado, false);
+        assert.equal((await Token.findOne({ where: { usuario_id: user.id_usuario, tipo: 'RECUPERAR_PASSWORD' } })).usado, true);
         let rendered;
-        await resetPassword({ cookies: { _reset_token: cookie.value }, body: { password: 'Prueba123!', password_confirmation: 'Prueba123!' } }, {
+        await resetPassword({ cookies: { cookiePassword: cookie.value }, body: { password: 'Prueba123!', password_confirmation: 'Prueba123!' } }, {
             clearCookie() {},
             render(view) { rendered = view; },
             redirect(path) { throw new Error(`Redirección inesperada: ${path}`); },
         });
         assert.equal(rendered, 'login/auth/login');
         await user.reload();
-        assert.equal(user.token_reset, null);
+        assert.equal((await resetRecord.reload()).usado, true);
         assert.equal(await bcrypt.compare('Prueba123!', user.password), true);
+        let replayRedirect;
+        await resetPassword({ cookies: { cookiePassword: cookie.value }, body: { password: 'OtraClave123!', password_confirmation: 'OtraClave123!' } }, {
+            redirect(path) { replayRedirect = path; },
+        });
+        assert.equal(replayRedirect, '/auth/recover-password');
+        assert.equal(await bcrypt.compare('Prueba123!', (await user.reload()).password), true);
     } finally {
         globalThis.fetch = originalFetch;
         if (apiKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = apiKey;

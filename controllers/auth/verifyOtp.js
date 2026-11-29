@@ -2,6 +2,8 @@ import Usuario from "../../models/Usuario.js";
 import { randomUUID } from "node:crypto";
 import generateResetToken from "../../helpers/generateResetToken.js";
 import { consumeOTP } from "../../services/auth/otpService.js";
+import { issuePasswordReset } from "../../services/auth/passwordResetService.js";
+import jwt from "jsonwebtoken";
 
 // Comprueba el código y habilita el paso de restablecimiento de contraseña.
 const verifyOTP = async (req, res) => {
@@ -29,8 +31,10 @@ const verifyOTP = async (req, res) => {
     }
 
     const tokenReset = randomUUID();
+    const resetToken = generateResetToken(usuario, tokenReset);
+    const expiration = new Date(jwt.decode(resetToken).exp * 1000);
     const codigoConsumido = await consumeOTP(usuario.id_usuario, 'RECUPERAR_PASSWORD', '', codigo, async (lockedUser, transaction) => {
-        await lockedUser.update({ token_reset: tokenReset }, { transaction });
+        await issuePasswordReset(lockedUser.id_usuario, tokenReset, expiration, transaction);
     });
     if (!codigoConsumido) {
         return res.status(400).render("login/auth/verify-otp", {
@@ -38,9 +42,7 @@ const verifyOTP = async (req, res) => {
             error: "El código no es válido o expiró. Solicita uno nuevo."
         });
     }
-    const resetToken = generateResetToken(usuario, tokenReset);
-
-    res.cookie("_reset_token", resetToken, {
+    res.cookie("cookiePassword", resetToken, {
         httpOnly: true,
         secure: false,
         sameSite: "lax",

@@ -1,9 +1,10 @@
 import Usuario from "../models/Usuario.js";
 import jwt from "jsonwebtoken";
+import { sessionIsActive } from "../services/auth/sessionService.js";
 
 const auth = async (req, res, next) => {
 
-    const token = req.cookies._token;
+    const token = req.cookies.cookieLogin;
 
     if (!token) {
         return res.redirect("/auth/login");
@@ -24,7 +25,7 @@ const auth = async (req, res, next) => {
 
         }
 
-        if (!usuario.estado) {
+        if (!usuario.estado || !usuario.confirmado || !await sessionIsActive(usuario, decoded)) {
 
             return res.redirect("/auth/login");
 

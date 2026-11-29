@@ -2,7 +2,8 @@ import Usuario from "../../models/Usuario.js";
 
 import bcrypt from "bcrypt";
 
-import generateJWT from "../../helpers/generateJWT.js";
+import jwt from "jsonwebtoken";
+import { createSession, revokeSession } from "../../services/auth/sessionService.js";
 
 
 // Renderiza el formulario de inicio de sesión.
@@ -67,9 +68,9 @@ const login = async (req, res) => {
 
     await usuario.save();
 
-    const token = generateJWT(usuario);
+    const token = await createSession(usuario);
 
-    res.cookie("_token", token, {
+    res.cookie("cookieLogin", token, {
         httpOnly: true,
         secure: false,
         sameSite: "lax"
@@ -93,9 +94,25 @@ const login = async (req, res) => {
 };
 
 // Elimina la cookie de sesión y devuelve al usuario al inicio de sesión.
-const logout = (req, res) => {
+const logout = async (req, res) => {
 
-    res.clearCookie("_token");
+    const token = req.cookies?.cookieLogin;
+    if (token) {
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            if (decoded.tipo === 'sesion' && typeof decoded.jti === 'string') {
+                const usuario = await Usuario.findByPk(decoded.id);
+                if (usuario) await revokeSession(usuario.id_usuario, decoded, usuario.password);
+            }
+        } catch (error) {
+            if (!(error instanceof jwt.JsonWebTokenError)) {
+                console.error('No se pudo cerrar la sesión:', error.message);
+                return res.status(503).send('No fue posible cerrar la sesión. Inténtalo de nuevo.');
+            }
+        }
+    }
+
+    res.clearCookie("cookieLogin");
 
     return res.redirect("/auth/login");
 

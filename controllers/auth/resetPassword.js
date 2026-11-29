@@ -3,11 +3,12 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { getPasswordPolicyError } from "../../helpers/passwordPolicy.js";
 import { contieneLenguajeInapropiado } from "../../utils/filtroLenguaje.js";
+import { passwordResetIsActive, consumePasswordReset } from "../../services/auth/passwordResetService.js";
 
 // Verifica la cookie temporal antes de mostrar el formulario de nueva contraseña.
 const formResetPassword = async (req, res) => {
 
-    const resetToken = req.cookies._reset_token;
+    const resetToken = req.cookies.cookiePassword;
 
     if (!resetToken) {
 
@@ -30,7 +31,7 @@ const formResetPassword = async (req, res) => {
 
         const usuario = await Usuario.findByPk(decoded.id);
 
-        if (!usuario || usuario.token_reset !== decoded.jti) {
+        if (!usuario || !await passwordResetIsActive(usuario.id_usuario, decoded.jti)) {
 
             return res.redirect("/auth/recover-password");
 
@@ -52,7 +53,7 @@ const formResetPassword = async (req, res) => {
 // Valida las contraseñas, guarda la nueva clave y limpia el estado de recuperación.
 const resetPassword = async (req, res) => {
 
-    const resetToken = req.cookies._reset_token;
+    const resetToken = req.cookies.cookiePassword;
 
     if (!resetToken) {
 
@@ -75,7 +76,7 @@ const resetPassword = async (req, res) => {
 
         const usuario = await Usuario.findByPk(decoded.id);
 
-        if (!usuario || usuario.token_reset !== decoded.jti) {
+        if (!usuario || !await passwordResetIsActive(usuario.id_usuario, decoded.jti)) {
 
             return res.redirect("/auth/recover-password");
 
@@ -108,24 +109,13 @@ const resetPassword = async (req, res) => {
         }
 
         const passwordHash = await bcrypt.hash(password, await bcrypt.genSalt(10));
-        const [tokenConsumido] = await Usuario.update(
-            {
-                password: passwordHash,
-                token_reset: null
-            },
-            {
-                where: {
-                    id_usuario: usuario.id_usuario,
-                    token_reset: decoded.jti
-                }
-            }
-        );
+        const tokenConsumido = await consumePasswordReset(usuario.id_usuario, decoded.jti, passwordHash);
 
-        if (tokenConsumido !== 1) {
+        if (!tokenConsumido) {
             return res.redirect("/auth/recover-password");
         }
 
-        res.clearCookie("_reset_token");
+        res.clearCookie("cookiePassword");
 
         return res.render("login/auth/login", {
             titulo: "Iniciar Sesión",

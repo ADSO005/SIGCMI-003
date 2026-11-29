@@ -1,0 +1,17 @@
+extends ../layouts/layout
+
+block contenido
+    main(class="min-h-screen flex items-center justify-center bg-[#F4F8FF] px-4")
+        div(class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden")
+            div(class="px-8 py-6 bg-[#263F9D]")
+                h1(class="text-white text-2xl font-bold text-center") Reenviar confirmación
+            form(class="p-8" action="/auth/resend-registration" method="POST")
+                p(class="mb-5 text-slate-600") Escribe el correo que usaste para registrarte. Si tu enlace venció, debes registrarte nuevamente.
+                if error
+                    p(class="mb-5 rounded-lg bg-red-100 px-4 py-3 text-red-700" role="alert")= error
+                if mensaje
+                    p(class="mb-5 rounded-lg bg-green-100 px-4 py-3 text-green-700" role="status")= mensaje
+                label(for="correo" class="block text-[#001B4D] font-medium mb-2") Correo electrónico
+                input#correo(type="email" name="correo" autocomplete="email" maxlength="150" required class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-5")
+                button(type="submit" class="w-full bg-[#335CD8] hover:bg-[#263F9D] text-white font-medium py-3 rounded-lg") Reenviar enlace
+                a(href="/auth/register" class="block text-center mt-5 text-[#335CD8] underline") Volver al registro
