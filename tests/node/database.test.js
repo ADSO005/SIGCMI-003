@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import mysql from 'mysql2/promise';
-import { createSession } from '../services/auth/sessionService.js';
+import { createSession } from '../../services/auth/sessionService.js';
 
 test('fresh installation, model queries and doctor pages without weekly request tables', async () => {
   assert.match(process.env.DB_NAME || '', /_test$/, 'Use an isolated DB_NAME ending in _test');
@@ -14,12 +14,12 @@ test('fresh installation, model queries and doctor pages without weekly request 
   migrate();
   assert.match(migrate(), /already up to date/);
   const connection = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT), user: process.env.DB_USER, password: process.env.DB_PASS, database: process.env.DB_NAME });
-  const { default: db } = await import('../config/db.js');
+  const { default: db } = await import('../../config/db.js');
   let server;
   try {
-    const models = await import('../models/index.js');
-    await import('../models/RegistroPendiente.js');
-    (await import('../models/asociaciones.js')).default();
+    const models = await import('../../models/index.js');
+    await import('../../models/RegistroPendiente.js');
+    (await import('../../models/asociaciones.js')).default();
     for (const model of Object.values(db.models)) await model.findAll({ limit: 1, logging: false });
     assert.ok(db.models.ConfiguracionWhatsApp, 'El modelo de configuración de WhatsApp debe estar registrado');
     const [tables] = await connection.query('SHOW TABLES');
@@ -43,11 +43,11 @@ test('fresh installation, model queries and doctor pages without weekly request 
     const medico = await models.Medico.create({ usuario_id: usuario.id_usuario, especialidad_id: especialidad.id_especialidad, cedula_profesional: String(Date.now()) });
     const horario = await models.Horario.create({ medico_id: medico.id_medico, dia_semana: 'Lunes', hora_inicio: '08:00:00', hora_fin: '12:00:00', fecha_inicio: '2026-11-02', fecha_fin: '2026-11-08' });
     assert.ok(await models.Horario.findByPk(horario.id_horario));
-    const { default: app } = await import('../app.js');
-    app.use('/medico', (await import('../routes/medico/medicoRoutes.js')).default);
-    app.use('/auth', (await import('../routes/auth/userRoutes.js')).default);
-    app.use('/admin', (await import('../routes/admin/adminRoutes.js')).default);
-    app.use('/paciente', (await import('../routes/paciente/pacienteRoutes.js')).default);
+    const { default: app } = await import('../../app.js');
+    app.use('/medico', (await import('../../routes/medico/medicoRoutes.js')).default);
+    app.use('/auth', (await import('../../routes/auth/userRoutes.js')).default);
+    app.use('/admin', (await import('../../routes/admin/adminRoutes.js')).default);
+    app.use('/paciente', (await import('../../routes/paciente/pacienteRoutes.js')).default);
     server = app.listen(0, '127.0.0.1');
     await new Promise(resolve => server.once('listening', resolve));
     const base = 'http://127.0.0.1:' + server.address().port;

@@ -72,7 +72,7 @@ const login = async (req, res) => {
 
     res.cookie("cookieLogin", token, {
         httpOnly: true,
-        secure: false,
+        secure: true,
         sameSite: "lax"
     });
 

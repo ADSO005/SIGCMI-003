@@ -1,12 +1,12 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import db from '../config/db.js';
-import Usuario from '../models/Usuario.js';
-import Token from '../models/Token.js';
-import { issueOTP, consumeOTP } from '../services/auth/otpService.js';
-import { recoverPassword } from '../controllers/auth/recoverPassword.js';
-import { verifyOTP } from '../controllers/auth/verifyOtp.js';
-import { resetPassword } from '../controllers/auth/resetPassword.js';
+import db from '../../config/db.js';
+import Usuario from '../../models/Usuario.js';
+import Token from '../../models/Token.js';
+import { issueOTP, consumeOTP } from '../../services/auth/otpService.js';
+import { recoverPassword } from '../../controllers/auth/recoverPassword.js';
+import { verifyOTP } from '../../controllers/auth/verifyOtp.js';
+import { resetPassword } from '../../controllers/auth/resetPassword.js';
 import bcrypt from 'bcrypt';
 
 after(async () => db.close());

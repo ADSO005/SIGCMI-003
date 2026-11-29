@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import generateOTP, { hashOTP, matchesOTP, otpExpired, otpResendBlocked, otpLimitReached } from '../helpers/generateOTP.js';
+import generateOTP, { hashOTP, matchesOTP, otpExpired, otpResendBlocked, otpLimitReached } from '../../helpers/generateOTP.js';
 
 test('preserva los formatos de código de recuperación y de citas', () => {
     for (let i = 0; i < 100; i++) {

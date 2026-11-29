@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import db from '../config/db.js';
-import RegistroPendiente from '../models/RegistroPendiente.js';
-import { register } from '../controllers/auth/register.js';
-import { resendRegistration } from '../controllers/auth/resendRegistration.js';
+import db from '../../config/db.js';
+import RegistroPendiente from '../../models/RegistroPendiente.js';
+import { register } from '../../controllers/auth/register.js';
+import { resendRegistration } from '../../controllers/auth/resendRegistration.js';
 
 test('fallo de correo permite reintentar y reenvio respeta el vencimiento y limite', async () => {
     assert.match(process.env.DB_NAME || '', /_test$/);

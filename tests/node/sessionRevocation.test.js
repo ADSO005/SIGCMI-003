@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import db from '../config/db.js';
-import Usuario from '../models/Usuario.js';
-import Token from '../models/Token.js';
-import auth from '../middleware/auth.js';
-import { createSession } from '../services/auth/sessionService.js';
-import { logout } from '../controllers/auth/login.js';
+import db from '../../config/db.js';
+import Usuario from '../../models/Usuario.js';
+import Token from '../../models/Token.js';
+import auth from '../../middleware/auth.js';
+import { createSession } from '../../services/auth/sessionService.js';
+import { logout } from '../../controllers/auth/login.js';
 
 test('logout revoca solo la sesion actual y el cambio de password revoca las demas', async () => {
     assert.match(process.env.DB_NAME || '', /_test$/);
