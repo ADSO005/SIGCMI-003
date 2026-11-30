@@ -29,3 +29,20 @@ export function mostrarPaginaNoEncontrada(req, res) {
         titulo: "404 · Página no encontrada"
     });
 }
+
+export function manejarErrorServidor(error, req, res, next) {
+    if (res.headersSent) return next(error);
+
+    // El detalle se conserva en los registros del servidor, nunca en la respuesta pública.
+    console.error("Error interno del servidor:", error);
+
+    if (esSolicitudApi(req)) {
+        return res.status(500).json({
+            mensaje: "Ocurrió un problema interno. Inténtalo de nuevo más tarde."
+        });
+    }
+
+    return res.status(500).render("errors/500", {
+        titulo: "500 · Error del servidor"
+    });
+}

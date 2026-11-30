@@ -13,7 +13,11 @@ import asociarModelos from "./models/asociaciones.js";
 
 import whatsappRoutes from "./routes/whatsapp/whatsappRoutes.js";
 import { authConLogin } from "./middleware/auth.js";
-import { mostrarPaginaNoEncontrada, redirigirInicio } from "./controllers/errors/notFoundController.js";
+import {
+    manejarErrorServidor,
+    mostrarPaginaNoEncontrada,
+    redirigirInicio
+} from "./controllers/errors/notFoundController.js";
 import { startAppointmentReminders } from "./services/paciente/appointmentReminders.js";
 import { iniciarRecordatorios } from "./services/notificaciones/recordatorios.js";
 import { startPendingRegistrationCleanup } from "./services/auth/pendingRegistrationCleanup.js";
@@ -39,6 +43,7 @@ app.use("/medico", medicoRoutes);
 app.use("/paciente", pacienteRoutes);
 app.get("/error/inicio", authConLogin, redirigirInicio);
 app.use(mostrarPaginaNoEncontrada);
+app.use(manejarErrorServidor);
 
 // =====================================
 // SERVIDOR
