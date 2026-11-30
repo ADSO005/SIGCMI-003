@@ -1,8 +1,8 @@
-﻿import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
+﻿import { issueOTP, consumeOTP, invalidateOTP } from '../../services/auth/otpService.js'
 import { Paciente, Cita, EstadoCita } from '../../models/index.js'
-import { sendCancellationCodeEmail } from '../../services/emailService.js'
+import { sendCancellationCodeEmail } from '../../services/notificaciones/emailService.js'
+import { notifyPatientAppointment } from '../../services/paciente/appointmentNotifications.js'
 
-const verificacionesCancelacion = new Map()
 const ESTADOS_CANCELABLES = ['Pendiente', 'Confirmada']
 
 const obtenerCitaPaciente = async (idCita, usuarioId) => {
@@ -70,43 +70,10 @@ const solicitarCodigoCancelacion = async (req, res) => {
             )
         }
 
-        const llave = `${req.usuario.id_usuario}:${cita.id_cita}`
-        const verificacionAnterior = verificacionesCancelacion.get(llave)
-        if (verificacionAnterior && verificacionAnterior.expiraEn <= Date.now()) {
-            verificacionesCancelacion.delete(llave)
-        }
-        if (verificacionAnterior && verificacionAnterior.expiraEn > Date.now() && verificacionAnterior.intentos >= 5) {
-            return renderCorreo(
-                res,
-                cita,
-                correoIngresado,
-                'Se excedió el máximo de intentos. Espera a que venza el código e inténtalo de nuevo.',
-                429
-            )
-        }
-        if (verificacionAnterior && Date.now() - verificacionAnterior.enviadoEn < 60_000) {
-            return renderCorreo(
-                res,
-                cita,
-                correoIngresado,
-                'Espera un minuto antes de solicitar otro código.',
-                429
-            )
-        }
-
-        const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0')
-        await sendCancellationCodeEmail(req.usuario, codigo, cita)
-
-        const codigoHash = createHmac('sha256', process.env.JWT_SECRET)
-            .update(`${req.usuario.id_usuario}:${cita.id_cita}:${codigo}`)
-            .digest('hex')
-
-        verificacionesCancelacion.set(llave, {
-            codigoHash,
-            expiraEn: Date.now() + 10 * 60 * 1000,
-            enviadoEn: Date.now(),
-            intentos: 0
-        })
+        const otp = await issueOTP(req.usuario.id_usuario, 'VERIFICACION', `cancelacion:${cita.id_cita}`)
+        if (otp.error) return renderCorreo(res, cita, correoIngresado, otp.error, 429)
+        try { await sendCancellationCodeEmail(req.usuario, otp.code, cita) }
+        catch (error) { await invalidateOTP(req.usuario.id_usuario, otp.id); throw error }
 
         return renderCodigo(res, cita, correoIngresado)
     } catch (error) {
@@ -119,11 +86,7 @@ const solicitarCodigoCancelacion = async (req, res) => {
 
         if (!cita) return res.status(500).send('No fue posible procesar la solicitud.')
 
-        const mensaje = error.code === 'ETIMEDOUT' || error.code === 'ECONNECTION'
-            ? 'No se pudo conectar con el servidor de correo. Revisa la configuración SMTP y vuelve a intentarlo.'
-            : error.code === 'EAUTH'
-                ? 'El servidor de correo rechazó las credenciales SMTP. Revisa EMAIL_USER y EMAIL_PASS.'
-                : 'No fue posible enviar el código. Revisa la configuración del correo e inténtalo de nuevo.'
+        const mensaje = 'No fue posible enviar el código. Inténtalo nuevamente más tarde.'
 
         return renderCorreo(res, cita, correoIngresado, mensaje, 503)
     }
@@ -131,56 +94,13 @@ const solicitarCodigoCancelacion = async (req, res) => {
 
 const verificarCodigoCancelacion = async (req, res) => {
     try {
-        const llave = `${req.usuario.id_usuario}:${req.params.id}`
-        const verificacion = verificacionesCancelacion.get(llave)
         const { cita } = await obtenerCitaPaciente(req.params.id, req.usuario.id_usuario)
-
         if (!cita) return res.status(404).send('No se encontró esta cita para tu cuenta.')
-        if (!verificacion || verificacion.expiraEn <= Date.now()) {
-            verificacionesCancelacion.delete(llave)
-            return renderCodigo(
-                res,
-                cita,
-                req.usuario.correo,
-                'El código venció o no existe. Solicita uno nuevo.',
-                400
-            )
-        }
-
-        if (verificacion.intentos >= 5) {
-            return renderCorreo(
-                res,
-                cita,
-                '',
-                'Se excedió el máximo de intentos. Espera a que venza el código e inténtalo de nuevo.',
-                429
-            )
-        }
-
         const codigoIngresado = String(req.body.codigo || '').trim()
-        const codigoHashIngresado = createHmac('sha256', process.env.JWT_SECRET)
-            .update(`${req.usuario.id_usuario}:${cita.id_cita}:${codigoIngresado}`)
-            .digest('hex')
-        const coincide = /^\d{6}$/.test(codigoIngresado) && timingSafeEqual(
-            Buffer.from(verificacion.codigoHash, 'hex'),
-            Buffer.from(codigoHashIngresado, 'hex')
-        )
-
-        if (!coincide) {
-            verificacion.intentos += 1
-            return renderCodigo(
-                res,
-                cita,
-                req.usuario.correo,
-                verificacion.intentos >= 5
-                    ? 'Se excedió el máximo de intentos. Espera a que venza el código e inténtalo de nuevo.'
-                    : 'El código ingresado no es correcto.',
-                400
-            )
-        }
+        const valido = await consumeOTP(req.usuario.id_usuario, 'VERIFICACION', `cancelacion:${cita.id_cita}`, codigoIngresado)
+        if (!valido) return renderCodigo(res, cita, req.usuario.correo, 'El código no es válido o expiró. Solicita uno nuevo.', 400)
 
         if (!ESTADOS_CANCELABLES.includes(cita.Estado?.nombre)) {
-            verificacionesCancelacion.delete(llave)
             return res.status(400).send('Esta cita ya no se puede cancelar por su estado actual.')
         }
 
@@ -193,7 +113,7 @@ const verificarCodigoCancelacion = async (req, res) => {
         cita.motivo_cancelacion = 'Cancelación solicitada por el paciente y confirmada por correo.'
         await cita.save()
 
-        verificacionesCancelacion.delete(llave)
+        await notifyPatientAppointment(req.usuario, cita, 'cancelacion_cita')
         return res.redirect('/paciente/dashboard')
     } catch (error) {
         console.error('Error al confirmar la cancelación de la cita:', error)

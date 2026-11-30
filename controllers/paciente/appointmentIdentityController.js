@@ -1,8 +1,9 @@
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
+import { issueOTP, consumeOTP, invalidateOTP } from '../../services/auth/otpService.js'
 import { Cita, EstadoCita, Especialidad, Medico, Paciente } from '../../models/index.js'
-import { sendAppointmentIdentityCodeEmail } from '../../services/emailService.js'
-import { consultarHorasDisponiblesCita, HORAS_CITA } from '../../services/citaAvailability.js'
+import { sendAppointmentIdentityCodeEmail } from '../../services/notificaciones/emailService.js'
+import { consultarHorasDisponiblesCita, HORAS_CITA } from '../../services/paciente/citaAvailability.js'
 import { contieneLenguajeInapropiado } from '../../utils/filtroLenguaje.js'
+import { notifyPatientAppointment } from '../../services/paciente/appointmentNotifications.js'
 
 const verificaciones = new Map()
 const estadosActivos = ['Pendiente', 'Confirmada']
@@ -101,30 +102,16 @@ export const solicitarCodigoCitaPaciente = async (req, res) => {
     const usuarioId = req.usuario.id_usuario
     const clave = String(usuarioId)
     try {
-        const anterior = verificaciones.get(clave)
-        if (anterior && anterior.expiraEn > Date.now() && Date.now() - anterior.enviadoEn < 60_000) {
-            return responderError(res, 429, 'Espera un minuto antes de solicitar otro código.')
-        }
-
         const accionValidada = await obtenerDatosAccion(usuarioId, req.body)
         if (accionValidada.error) return responderError(res, accionValidada.status, accionValidada.error)
 
         const { accion, datos } = accionValidada
-        const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0')
+        const otp = await issueOTP(usuarioId, 'VERIFICACION', accion)
+        if (otp.error) return responderError(res, 429, otp.error)
         const citaCorreo = { fecha: datos.fecha, hora: datos.hora }
-        await sendAppointmentIdentityCodeEmail(req.usuario, codigo, accion === 'nueva' ? 'nueva' : 'reprogramacion', citaCorreo)
-
-        const codigoHash = createHmac('sha256', process.env.JWT_SECRET)
-            .update(`${usuarioId}:${accion}:${codigo}`)
-            .digest('hex')
-        verificaciones.set(clave, {
-            accion,
-            datos,
-            codigoHash,
-            enviadoEn: Date.now(),
-            expiraEn: Date.now() + 10 * 60 * 1000,
-            intentos: 0
-        })
+        try { await sendAppointmentIdentityCodeEmail(req.usuario, otp.code, accion, citaCorreo) }
+        catch (error) { await invalidateOTP(usuarioId, otp.id); throw error }
+        verificaciones.set(clave, { accion, datos, tokenId: otp.id })
 
         return res.json({ ok: true, correo: mascararCorreo(req.usuario.correo) })
     } catch (error) {
@@ -134,7 +121,7 @@ export const solicitarCodigoCitaPaciente = async (req, res) => {
             responseCode: error.responseCode,
             message: error.message
         })
-        return responderError(res, 503, 'No se pudo enviar el código. Revisa la conexión SMTP e inténtalo nuevamente.')
+        return responderError(res, 503, 'No se pudo enviar el código. Inténtalo nuevamente más tarde.')
     }
 }
 
@@ -227,27 +214,10 @@ export const verificarCodigoCitaPaciente = async (req, res) => {
     const usuarioId = req.usuario.id_usuario
     const clave = String(usuarioId)
     const verificacion = verificaciones.get(clave)
-    if (!verificacion || verificacion.expiraEn <= Date.now()) {
-        verificaciones.delete(clave)
-        return responderError(res, 400, 'El código venció o no existe. Solicita uno nuevo.')
-    }
-    if (verificacion.intentos >= 5) {
-        verificaciones.delete(clave)
-        return responderError(res, 429, 'Se excedió el máximo de intentos. Solicita un código nuevo.')
-    }
-
+    if (!verificacion) return responderError(res, 400, 'Solicita un código nuevo para continuar.')
     const codigo = String(req.body.codigo || '').trim()
-    const codigoHash = createHmac('sha256', process.env.JWT_SECRET)
-        .update(`${usuarioId}:${verificacion.accion}:${codigo}`)
-        .digest('hex')
-    const valido = /^\d{6}$/.test(codigo) && timingSafeEqual(
-        Buffer.from(verificacion.codigoHash, 'hex'),
-        Buffer.from(codigoHash, 'hex')
-    )
-    if (!valido) {
-        verificacion.intentos += 1
-        return responderError(res, 400, 'El código ingresado no es correcto.')
-    }
+    const valido = await consumeOTP(usuarioId, 'VERIFICACION', verificacion.accion, codigo)
+    if (!valido) return responderError(res, 400, 'El código no es válido o expiró. Solicita uno nuevo.')
 
     try {
         const accionValidada = await obtenerDatosAccion(usuarioId, {
@@ -273,6 +243,7 @@ export const verificarCodigoCitaPaciente = async (req, res) => {
                 motivo_consulta: datos.motivoConsulta
             })
             verificaciones.delete(clave)
+            await notifyPatientAppointment(req.usuario, nuevaCita, 'confirmacion_cita')
             return res.json({ ok: true, mensaje: 'La cita quedó registrada.', citaId: nuevaCita.id_cita })
         }
 
@@ -286,6 +257,7 @@ export const verificarCodigoCitaPaciente = async (req, res) => {
             motivo_reprogramacion: 'Reprogramación solicitada por el paciente y confirmada por correo.'
         })
         verificaciones.delete(clave)
+        await notifyPatientAppointment(req.usuario, cita, 'reprogramacion')
         return res.json({ ok: true, mensaje: 'La cita fue reprogramada.' })
     } catch (error) {
         console.error('Error al aplicar la acción de cita verificada:', error)
@@ -293,7 +265,10 @@ export const verificarCodigoCitaPaciente = async (req, res) => {
     }
 }
 
-export const cancelarCodigoCitaPaciente = (req, res) => {
-    verificaciones.delete(String(req.usuario.id_usuario))
+export const cancelarCodigoCitaPaciente = async (req, res) => {
+    const clave = String(req.usuario.id_usuario)
+    const anterior = verificaciones.get(clave)
+    if (anterior) await invalidateOTP(req.usuario.id_usuario, anterior.tokenId)
+    verificaciones.delete(clave)
     return res.json({ ok: true })
 }

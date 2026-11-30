@@ -46,6 +46,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run authentication tests
+        run: npm run test:auth
+
       - name: Run database integration tests
         run: npm run test:db
         env:
