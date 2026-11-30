@@ -59,7 +59,9 @@ test('fresh installation, model queries and doctor pages without weekly request 
     assert.equal(dashboard.status, 200);
     assert.doesNotMatch(await dashboard.text(), /solicitudes-horarios|Enviar solicitud/);
     assert.equal((await fetch(base + '/medico/solicitudes-horarios', { headers })).status, 404);
-    assert.equal((await fetch(base + '/auth/login')).status, 200);
+    const loginDirecto = await fetch(base + '/auth/login', { redirect: 'manual' });
+    assert.equal(loginDirecto.status, 302);
+    assert.equal(loginDirecto.headers.get('location'), '/');
   } finally {
     if (server) await new Promise(resolve => server.close(resolve));
     await connection.end();

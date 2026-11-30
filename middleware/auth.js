@@ -7,7 +7,7 @@ const auth = async (req, res, next) => {
     const token = req.cookies.cookieLogin;
 
     if (!token) {
-        return res.redirect("/auth/login");
+        return res.redirect("/");
     }
 
     try {
@@ -21,13 +21,13 @@ const auth = async (req, res, next) => {
 
         if (!usuario) {
 
-            return res.redirect("/auth/login");
+            return res.redirect("/");
 
         }
 
         if (!usuario.estado || !usuario.confirmado || !await sessionIsActive(usuario, decoded)) {
 
-            return res.redirect("/auth/login");
+            return res.redirect("/");
 
         }
 
@@ -37,7 +37,7 @@ const auth = async (req, res, next) => {
 
     } catch {
 
-        return res.redirect("/auth/login");
+        return res.redirect("/");
 
     }
 
