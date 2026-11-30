@@ -166,6 +166,8 @@ export const listarConfiguracionNotificaciones = async (req, res) => {
         defaults: { usuario_id: req.usuario.id_usuario }
     });
 
+    if (!con.correo) await con.update({ correo: true });
+
     // Simular que esto vino de BD
     const configuracionNotificaciones = {
         tituloPagina: 'Configuración de Notificaciones',
@@ -185,6 +187,7 @@ export const listarConfiguracionNotificaciones = async (req, res) => {
         reprogramacion: con.reprogramacion,
         nuevo_diagnostico: con.nuevo_diagnostico,
         success: req.query.success,
+        correoObligatorio: req.query.correoObligatorio === '1',
         message: req.query.message
     };
 
@@ -196,7 +199,7 @@ export const listarConfiguracionNotificaciones = async (req, res) => {
 
 export const actualizarConfiguracionNotificaciones = async (req, res) => {
     const data = {
-        correo: req.body.correo ? true : false,
+        correo: true,
         sms: req.body.sms ? true : false,
         whatsapp: req.body.whatsapp ? true : false,
         recordatorio_24h: req.body.recordatorio_24h ? true : false,
@@ -213,6 +216,7 @@ export const actualizarConfiguracionNotificaciones = async (req, res) => {
     });
     await con.update(data);
 
-    res.redirect('/paciente/notificaciones?success=1&message=Configuración actualizada correctamente');
+    const aviso = req.body.correo === 'on' ? '' : '&correoObligatorio=1';
+    res.redirect(`/paciente/notificaciones?success=1${aviso}`);
 }
 

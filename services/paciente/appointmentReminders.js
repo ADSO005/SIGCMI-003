@@ -28,7 +28,7 @@ export async function processAppointmentReminders(ahora = new Date()) {
         const usuario = cita.Paciente?.Usuario;
         if (!tipo || !usuario?.correo) continue;
         const preferencias = await ConfiguracionNotificacion.findOne({ where: { usuario_id: usuario.id_usuario } });
-        if (preferencias && (!preferencias.correo || !preferencias[tipo])) continue;
+        if (preferencias && !preferencias[tipo]) continue;
 
         const clave = `cita-${cita.id_cita}-${cita.fecha}-${String(cita.hora).slice(0, 5).replace(':', '')}-${tipo}`;
         await enqueueNotification({ clave, evento: tipo, citaId: cita.id_cita, usuarioId: usuario.id_usuario, fecha: cita.fecha, hora: cita.hora });

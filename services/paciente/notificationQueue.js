@@ -41,7 +41,7 @@ export async function processNotificationQueue() {
             const cita = await Cita.findOne({ where: { id_cita: item.cita_id }, include });
             const usuario = cita?.Paciente?.Usuario;
             const preferences = usuario && await ConfiguracionNotificacion.findOne({ where: { usuario_id: usuario.id_usuario } });
-            const allowed = usuario?.correo && usuario.estado && (!preferences || (preferences.correo && preferences[item.evento]));
+            const allowed = usuario?.correo && usuario.estado && (!preferences || preferences[item.evento]);
             const current = diagnosis || (cita && String(cita.fecha) === String(item.fecha_cita) && String(cita.hora).slice(0,5) === String(item.hora_cita).slice(0,5) && reminderType(cita.fecha, cita.hora) === item.evento);
             if (allowed && current) {
                 if (diagnosis) await sendDiagnosisNotificationEmail(usuario, item.clave_evento);
