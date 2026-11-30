@@ -13,6 +13,7 @@ import asociarModelos from "./models/asociaciones.js";
 
 import whatsappRoutes from "./routes/whatsapp/whatsappRoutes.js";
 import { authConLogin } from "./middleware/auth.js";
+import modoMantenimiento from "./middleware/modoMantenimiento.js";
 import {
     manejarErrorServidor,
     mostrarPaginaNoEncontrada,
@@ -34,6 +35,7 @@ asociarModelos();
 // RUTAS
 // =====================================
 
+app.use(modoMantenimiento);
 app.get(["/", "/homepage"], mostrarHomepage);
 
 app.use("/auth", userRoutes);

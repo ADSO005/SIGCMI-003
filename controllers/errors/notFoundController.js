@@ -8,7 +8,7 @@ export function redirigirInicio(req, res) {
     return res.redirect(dashboardsPorRol.get(req.usuario?.rol_id) || "/");
 }
 
-function esSolicitudApi(req) {
+export function esSolicitudApi(req) {
     const acepta = req.get("accept") || "";
     const destino = req.get("sec-fetch-dest");
     const modo = req.get("sec-fetch-mode");
