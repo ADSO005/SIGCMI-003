@@ -30,6 +30,18 @@ export function mostrarPaginaNoEncontrada(req, res) {
     });
 }
 
+export function mostrarAccesoDenegado(req, res) {
+    if (esSolicitudApi(req)) {
+        return res.status(403).json({
+            mensaje: "No tienes permisos para acceder a este recurso."
+        });
+    }
+
+    return res.status(403).render("errors/403", {
+        titulo: "403 · Acceso denegado"
+    });
+}
+
 export function manejarErrorServidor(error, req, res, next) {
     if (res.headersSent) return next(error);
 
