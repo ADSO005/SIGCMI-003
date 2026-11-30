@@ -1,4 +1,4 @@
-doctype html
+﻿doctype html
 html.homepage(lang="es")
   head
     meta(charset="utf-8")
@@ -16,11 +16,11 @@ html.homepage(lang="es")
           a(href="#funcionalidades") Funcionalidades
           a(href="#para-quien") Para quién es
           a(href="#como-funciona") Cómo funciona
-          a.nav-mobile-action(href="/auth/login") Iniciar sesión
-          a.nav-mobile-action(href="/auth/register") Registro pacientes
+          a.nav-mobile-action(href="/auth/entrada/login") Iniciar sesión
+          a.nav-mobile-action(href="/auth/entrada/register") Registro pacientes
         .nav-actions
-          a.btn.login(href="/auth/login") Iniciar sesión
-          a.btn.btn-primary(href="/auth/register") Registro pacientes
+          a.btn.login(href="/auth/entrada/login") Iniciar sesión
+          a.btn.btn-primary(href="/auth/entrada/register") Registro pacientes
         button.nav-toggle(type="button" aria-label="Abrir menú de navegación" aria-controls="homepage-nav" aria-expanded="false")
           span(aria-hidden="true") ☰
     main#inicio
@@ -31,7 +31,7 @@ html.homepage(lang="es")
             h1 Tu salud, #[span mejor conectada.]
             p.lead Un espacio para organizar citas y acompañar la atención médica, conectando a pacientes y profesionales de salud.
             .hero-actions
-              a.btn.btn-primary(href="/auth/register") Registrarme como paciente #[span(aria-hidden="true") →]
+              a.btn.btn-primary(href="/auth/entrada/register") Registrarme como paciente #[span(aria-hidden="true") →]
               a.btn.btn-outline(href="#funcionalidades") Conocer SIGCMI
             .hero-note
               span.check(aria-hidden="true") ✓
@@ -123,7 +123,7 @@ html.homepage(lang="es")
             div
               h2 La atención comienza con una mejor organización.
               p Ingresa a SIGCMI y descubre tu espacio.
-            a.btn(href="/auth/login") Iniciar sesión #[span(aria-hidden="true") →]
+            a.btn(href="/auth/entrada/login") Iniciar sesión #[span(aria-hidden="true") →]
     a.back-to-top(href="#" aria-label="Volver al inicio" title="Volver al inicio")
       svg(width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
         path(d="M12 19V5M5 12l7-7 7 7")
@@ -137,7 +137,7 @@ html.homepage(lang="es")
         nav.footer-links(aria-label="Enlaces del pie de página")
           a(href="#funcionalidades") Funcionalidades
           a(href="#para-quien") Para quién es
-          a(href="/auth/login") Iniciar sesión
+          a(href="/auth/entrada/login") Iniciar sesión
     .accessibility
       button.accessibility-toggle(type="button" aria-label="Abrir opciones de accesibilidad" aria-expanded="false" aria-controls="accessibility-panel")
         svg(width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
