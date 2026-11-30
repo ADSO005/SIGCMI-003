@@ -1,6 +1,7 @@
 import express from "express";
 import { formRegister, register } from "../../controllers/auth/register.js";
-import { confirmRegister } from "../../controllers/auth/confirmation.js";
+import { formResendRegistration, resendRegistration } from "../../controllers/auth/resendRegistration.js";
+import { confirmRegister, confirmAdminCreatedAccount, setAdminAccountPassword } from "../../controllers/auth/confirmation.js";
 import { formRecoverPassword, recoverPassword } from "../../controllers/auth/recoverPassword.js";
 import { formVerifyOTP, verifyOTP } from "../../controllers/auth/verifyOtp.js";
 import { formResetPassword, resetPassword } from "../../controllers/auth/resetPassword.js";
@@ -28,7 +29,11 @@ router.post("/login", login); // Procesa las credenciales y crea la sesión.
 
 router.get("/register", formRegister);
 router.post("/register", register);
+router.get("/resend-registration", formResendRegistration);
+router.post("/resend-registration", resendRegistration);
 router.get("/confirm-register/:token", confirmRegister);
+router.get("/confirm-admin/:token", confirmAdminCreatedAccount);
+router.post("/confirm-admin/:token", setAdminAccountPassword);
 
 // ===============================
 // Cerrar sesión
