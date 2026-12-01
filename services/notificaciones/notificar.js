@@ -3,16 +3,17 @@ import Notificacion from "../../models/Notificacion.js";
 import Cita from "../../models/Cita.js";
 import Paciente from "../../models/Paciente.js";
 import Usuario from "../../models/Usuario.js";
-import { sendAppointmentNotificationEmail } from "../notificaciones/emailService.js";
+import { sendAppointmentNotificationEmail } from "../emailService.js";
 import { obtenerConfig, enviarPlantilla } from "../whatsapp/cloudApi.js";
 
 // Plantillas Meta (idioma "es"). Parámetros del cuerpo: {{1}} nombre, {{2}} fecha, {{3}} hora.
+// El idioma debe coincidir con el de la plantilla aprobada en Meta (columna "language").
 const PLANTILLAS_WHATSAPP = {
-    confirmacion_cita: "cita_confirmada",
-    reprogramacion: "cita_reprogramada",
-    cancelacion_cita: "cita_cancelada",
-    recordatorio_24h: "recordatorio_24h",
-    recordatorio_1h: "recordatorio_1h",
+    confirmacion_cita: { nombre: "cita_confirmada", idioma: "es_CO" },
+    reprogramacion: { nombre: "cita_reprogramada", idioma: "es_CO" },
+    cancelacion_cita: { nombre: "cita_cancelada", idioma: "es_CO" },
+    recordatorio_24h: { nombre: "recordatorio_24h", idioma: "en" },
+    recordatorio_1h: { nombre: "recordatorio_1h", idioma: "es_CO" },
 };
 
 const TITULOS = {
@@ -71,7 +72,7 @@ export async function notificar(usuario, cita, evento) {
 
     const tareas = [];
 
-    if (EVENTOS_CON_CORREO.has(evento) && usuario.correo) {
+    if (EVENTOS_CON_CORREO.has(evento) && permitido("correo") && usuario.correo) {
         tareas.push(registrar(usuario, evento, "Correo", cita, async () => {
             await sendAppointmentNotificationEmail(usuario, cita, evento);
         }));
@@ -81,11 +82,12 @@ export async function notificar(usuario, cita, evento) {
         tareas.push(registrar(usuario, evento, "WhatsApp", cita, async () => {
             const cfg = await obtenerConfig();
             if (!cfg?.activo) throw new Error("La integración de WhatsApp está inactiva.");
-            const respuesta = await enviarPlantilla(cfg, usuario.telefono, PLANTILLAS_WHATSAPP[evento], [
+            const plantilla = PLANTILLAS_WHATSAPP[evento];
+            const respuesta = await enviarPlantilla(cfg, usuario.telefono, plantilla.nombre, [
                 primerNombre(usuario),
                 String(cita.fecha),
                 String(cita.hora).slice(0, 5),
-            ]);
+            ], plantilla.idioma);
             return respuesta?.messages?.[0]?.id;
         }));
     }
