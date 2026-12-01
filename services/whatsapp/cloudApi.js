@@ -75,7 +75,7 @@ export const enviarTexto = async (cfg, telefono, texto) => {
 };
 
 // Plantilla aprobada: único tipo permitido para iniciar conversación (recordatorios, etc.).
-export const enviarPlantilla = async (cfg, telefono, nombre, parametros = [], idioma = "es_CO") => {
+export const enviarPlantilla = async (cfg, telefono, nombre, parametros = [], idioma = "es") => {
     exigirCredenciales(cfg);
     return llamar(cfg, `${cfg.phoneNumberId}/messages`, {
         method: "POST",

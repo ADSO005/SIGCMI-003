@@ -121,7 +121,7 @@ export const probarEnvioWhatsApp = async (req, res) => {
             return res.redirect("/admin/whatsapp?error=" + encodeURIComponent("Ingresa un teléfono válido."));
         }
         const plantilla = limpiar(req.body.plantilla) || "hello_world";
-        const idioma = limpiar(req.body.idioma) || (plantilla === "hello_world" ? "en_US" : "es_CO");
+        const idioma = limpiar(req.body.idioma) || (plantilla === "hello_world" ? "en_US" : "es");
         await enviarPlantilla(cfg, telefono, plantilla, [], idioma);
         res.redirect("/admin/whatsapp?ok=" + encodeURIComponent(`Mensaje de prueba enviado a ${telefono}.`));
     } catch (error) {

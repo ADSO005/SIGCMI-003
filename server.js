@@ -12,7 +12,16 @@ import pacienteRoutes from "./routes/paciente/pacienteRoutes.js";
 import asociarModelos from "./models/asociaciones.js";
 
 import whatsappRoutes from "./routes/whatsapp/whatsappRoutes.js";
+import { authConLogin } from "./middleware/auth.js";
+import modoMantenimiento from "./middleware/modoMantenimiento.js";
+import {
+    manejarErrorServidor,
+    mostrarPaginaNoEncontrada,
+    redirigirInicio
+} from "./controllers/errors/notFoundController.js";
+import { startAppointmentReminders } from "./services/paciente/appointmentReminders.js";
 import { iniciarRecordatorios } from "./services/notificaciones/recordatorios.js";
+import { startPendingRegistrationCleanup } from "./services/auth/pendingRegistrationCleanup.js";
 // =====================================
 // ASOCIACIONES DE SEQUELIZE
 // =====================================
@@ -53,7 +62,9 @@ try {
 
     app.listen(PORT, () => {
         console.log(`🚀 Servidor ejecutándose en http://localhost:${PORT}`);
+        startAppointmentReminders();
         iniciarRecordatorios();
+        startPendingRegistrationCleanup();
     });
 
 } catch (error) {
