@@ -3,7 +3,7 @@ import Notificacion from "../../models/Notificacion.js";
 import Cita from "../../models/Cita.js";
 import Paciente from "../../models/Paciente.js";
 import Usuario from "../../models/Usuario.js";
-import { sendAppointmentNotificationEmail } from "../emailService.js";
+import { sendAppointmentNotificationEmail } from "./emailService.js";
 import { obtenerConfig, enviarPlantilla } from "../whatsapp/cloudApi.js";
 
 // Plantillas Meta (idioma "es"). Parámetros del cuerpo: {{1}} nombre, {{2}} fecha, {{3}} hora.
