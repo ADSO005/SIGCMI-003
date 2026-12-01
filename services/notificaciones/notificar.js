@@ -71,7 +71,7 @@ export async function notificar(usuario, cita, evento) {
 
     const tareas = [];
 
-    if (EVENTOS_CON_CORREO.has(evento) && permitido("correo") && usuario.correo) {
+    if (EVENTOS_CON_CORREO.has(evento) && usuario.correo) {
         tareas.push(registrar(usuario, evento, "Correo", cita, async () => {
             await sendAppointmentNotificationEmail(usuario, cita, evento);
         }));

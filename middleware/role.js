@@ -1,17 +1,13 @@
+import { mostrarAccesoDenegado } from "../controllers/errors/notFoundController.js";
+
 const role = (...rolesPermitidos) => {
-
     return (req, res, next) => {
-
-        if (!rolesPermitidos.includes(req.usuario.rol_id)) {
-
-            return res.status(403).send("Acceso denegado");
-
+        if (!req.usuario || !rolesPermitidos.includes(req.usuario.rol_id)) {
+            return mostrarAccesoDenegado(req, res);
         }
 
-        next();
-
+        return next();
     };
-
 };
 
 export default role;
