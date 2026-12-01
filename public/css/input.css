@@ -109,4 +109,10 @@ body.high-contrast .btn-outline{background:#fff!important;color:#10245a!importan
 .accessibility-panel #reset-accessibility{min-height:54px;margin-top:18px;padding:14px 18px;border:0;border-radius:10px;background:#0647ed;color:#fff;text-align:center;font-size:16px;font-weight:700}
 .accessibility-panel #reset-accessibility:hover{background:#0038c9}
 
+/* Mantiene el mensaje dentro de la tarjeta, sin cubrir el contenido. */
+.dashboard .float-label{position:static;display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:16px 0 0 auto;padding:8px 12px;background:#f3faf8;box-shadow:none;line-height:1.4}
+.dashboard .float-label span{margin-right:0;flex:none}
+.dash-lines .mini{height:auto;min-height:67px;min-width:0}
+@media(max-width:360px){.dash-lines{grid-template-columns:1fr}}
+
 }
