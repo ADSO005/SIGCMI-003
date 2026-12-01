@@ -1,7 +1,9 @@
 import Usuario from "../../models/Usuario.js";
 import { randomUUID } from "node:crypto";
 import generateResetToken from "../../helpers/generateResetToken.js";
-import { Op } from "sequelize";
+import { consumeOTP } from "../../services/auth/otpService.js";
+import { issuePasswordReset } from "../../services/auth/passwordResetService.js";
+import jwt from "jsonwebtoken";
 
 // Comprueba el código y habilita el paso de restablecimiento de contraseña.
 const verifyOTP = async (req, res) => {
@@ -28,66 +30,19 @@ const verifyOTP = async (req, res) => {
 
     }
 
-    if (!usuario.codigo || !usuario.codigo_expira || usuario.codigo_expira < new Date()) {
-
-        usuario.codigo = null;
-        usuario.codigo_expira = null;
-        usuario.codigo_intentos = 0;
-
-        await usuario.save();
-
-        return res.status(400).render("login/auth/verify-otp", {
-            ...datosVista,
-            error: "El código no es válido o expiró. Solicita uno nuevo."
-        });
-
-    }
-
-    if (usuario.codigo !== codigo) {
-        // Incremento atómico para que peticiones simultáneas no evadan el límite.
-        await usuario.increment("codigo_intentos");
-        await usuario.reload();
-
-        if (Number(usuario.codigo_intentos || 0) >= 5) {
-            await Usuario.update(
-                { codigo: null, codigo_expira: null },
-                { where: { id_usuario: usuario.id_usuario, codigo: usuario.codigo } }
-            );
-        }
-
-        return res.status(400).render("login/auth/verify-otp", {
-            ...datosVista,
-            error: "El código no es válido o expiró. Solicita uno nuevo."
-        });
-    }
-
-    // Consumo condicional: dos envíos simultáneos no pueden usar el mismo OTP.
-    const [codigoConsumido] = await Usuario.update(
-        { codigo: null, codigo_expira: null, codigo_intentos: 0 },
-        {
-            where: {
-                id_usuario: usuario.id_usuario,
-                codigo,
-                codigo_expira: { [Op.gt]: new Date() }
-            }
-        }
-    );
-
-    if (codigoConsumido !== 1) {
-        return res.status(400).render("login/auth/verify-otp", {
-            ...datosVista,
-            error: "El código no es válido o expiró. Solicita uno nuevo."
-        });
-    }
-
     const tokenReset = randomUUID();
     const resetToken = generateResetToken(usuario, tokenReset);
-    await Usuario.update(
-        { token_reset: tokenReset },
-        { where: { id_usuario: usuario.id_usuario } }
-    );
-
-    res.cookie("_reset_token", resetToken, {
+    const expiration = new Date(jwt.decode(resetToken).exp * 1000);
+    const codigoConsumido = await consumeOTP(usuario.id_usuario, 'RECUPERAR_PASSWORD', '', codigo, async (lockedUser, transaction) => {
+        await issuePasswordReset(lockedUser.id_usuario, tokenReset, expiration, transaction);
+    });
+    if (!codigoConsumido) {
+        return res.status(400).render("login/auth/verify-otp", {
+            ...datosVista,
+            error: "El código no es válido o expiró. Solicita uno nuevo."
+        });
+    }
+    res.cookie("cookiePassword", resetToken, {
         httpOnly: true,
         secure: false,
         sameSite: "lax",

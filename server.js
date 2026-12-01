@@ -4,6 +4,7 @@ import app from "./app.js";
 import db from "./config/db.js";
 
 import userRoutes from "./routes/auth/userRoutes.js";
+import { mostrarHomepage } from "./controllers/auth/homepage.js";
 import adminRoutes from "./routes/admin/adminRoutes.js";
 import medicoRoutes from "./routes/medico/medicoRoutes.js";
 import pacienteRoutes from "./routes/paciente/pacienteRoutes.js";
@@ -25,11 +26,17 @@ asociarModelos();
 // RUTAS
 // =====================================
 
+app.use(modoMantenimiento);
+app.get(["/", "/homepage"], mostrarHomepage);
+
 app.use("/auth", userRoutes);
 app.use("/admin", adminRoutes);
 app.use("/whatsapp", whatsappRoutes);
 app.use("/medico", medicoRoutes);
 app.use("/paciente", pacienteRoutes);
+app.get("/error/inicio", authConLogin, redirigirInicio);
+app.use(mostrarPaginaNoEncontrada);
+app.use(manejarErrorServidor);
 
 // =====================================
 // SERVIDOR

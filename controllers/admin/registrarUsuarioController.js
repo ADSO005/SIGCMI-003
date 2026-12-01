@@ -1,7 +1,10 @@
 import { capitalizarNombre, normalizarCorreo } from "../../utils/formatoTexto.js";
 import db from "../../config/db.js";
 import bcrypt from "bcrypt";
-import { Usuario, Paciente, Medico, Especialidad, Cita } from "../../models/index.js";
+import { createHash } from "node:crypto";
+import { Usuario, Paciente, Medico, Especialidad, Cita, Token } from "../../models/index.js";
+import generateToken from "../../helpers/generateToken.js";
+import { sendConfirmationEmail } from "../../services/notificaciones/emailService.js";
 
 
 export const ROLES = {
@@ -81,7 +84,6 @@ export const registrarUsuario = async (req, res) => {
     const numeroDocumento = texto(body.numero_documento);
     const correo = normalizarCorreo(body.correo);
     const telefono = texto(body.telefono);
-    const { password, confirmPassword } = body;
 
     const fallar = (mensaje, status = 400) =>
         renderFormularioRegistro(req, res, { ...body, password: "", confirmPassword: "" }, { error: mensaje, status });
@@ -92,16 +94,8 @@ export const registrarUsuario = async (req, res) => {
             return fallar("Selecciona un rol válido.");
         }
 
-        if (!nombres || !apellidos || !tipoDocumento || !numeroDocumento || !correo || !password || !confirmPassword) {
+        if (!nombres || !apellidos || !tipoDocumento || !numeroDocumento || !correo) {
             return fallar("Todos los campos obligatorios deben estar completos.");
-        }
-
-        if (password !== confirmPassword) {
-            return fallar("Las contraseñas no coinciden.");
-        }
-
-        if (!esPasswordSegura(password)) {
-            return fallar("La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.");
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
@@ -157,7 +151,9 @@ export const registrarUsuario = async (req, res) => {
             return fallar("Ya existe un usuario registrado con ese número de documento.", 409);
         }
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(generateToken(), 10);
+        const token = generateToken();
+        const tokenHash = createHash('sha256').update(token).digest('hex');
         const transaction = await db.transaction();
 
         try {
@@ -171,7 +167,7 @@ export const registrarUsuario = async (req, res) => {
                     tipo_documento: tipoDocumento,
                     numero_documento: numeroDocumento,
                     password: passwordHash,
-                    confirmado: true,
+                    confirmado: false,
                     estado: true
                 },
                 { transaction }
@@ -203,6 +199,14 @@ export const registrarUsuario = async (req, res) => {
                 );
             }
 
+            await Token.create({
+                usuario_id: usuario.id_usuario,
+                token: tokenHash,
+                tipo: 'CONFIRMAR_CUENTA_ADMIN',
+                fecha_expiracion: new Date(Date.now() + 15 * 60 * 1000),
+                usado: false,
+            }, { transaction });
+            await sendConfirmationEmail({ nombres, apellidos, correo, token }, { adminCreated: true });
             await transaction.commit();
 
         } catch (error) {
@@ -215,6 +219,30 @@ export const registrarUsuario = async (req, res) => {
     } catch (error) {
         console.error("Error al registrar usuario:", error);
         return fallar("Error interno al registrar el usuario.", 500);
+    }
+};
+
+export const reenviarConfirmacion = async (req, res) => {
+    if (!/^[1-9]\d*$/.test(req.params.id)) return res.status(400).send('Usuario no válido.');
+    try {
+        const result = await db.transaction(async transaction => {
+            const user = await Usuario.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+            if (!user || user.confirmado || !user.estado) return 'not-eligible';
+            const previous = await Token.findOne({ where: { usuario_id: user.id_usuario, tipo: 'CONFIRMAR_CUENTA_ADMIN' }, order: [['id_token', 'DESC']], transaction });
+            if (!previous) return 'not-eligible';
+            if (Date.now() - new Date(previous.fecha_creacion).getTime() < 60000) return 'rate-limit';
+            await Token.update({ usado: true }, { where: { usuario_id: user.id_usuario, tipo: 'CONFIRMAR_CUENTA_ADMIN', usado: false }, transaction });
+            const token = generateToken();
+            await Token.create({ usuario_id: user.id_usuario, token: createHash('sha256').update(token).digest('hex'), tipo: 'CONFIRMAR_CUENTA_ADMIN', fecha_expiracion: new Date(Date.now() + 15 * 60 * 1000), usado: false }, { transaction });
+            await sendConfirmationEmail({ nombres: user.nombres, apellidos: user.apellidos, correo: user.correo, token }, { adminCreated: true });
+            return 'sent';
+        });
+        if (result === 'rate-limit') return res.status(429).send('Espera un minuto antes de reenviar el enlace.');
+        if (result !== 'sent') return res.status(404).send('La cuenta no permite reenviar este enlace.');
+        return res.redirect('/admin/usuarios?confirmacion=reenviada');
+    } catch (error) {
+        console.error('No se pudo reenviar el enlace de confirmación:', error.message);
+        return res.status(503).send('No fue posible reenviar el enlace. Inténtalo de nuevo.');
     }
 };
 
@@ -526,7 +554,7 @@ const paginaExito = (rol) => `
             </div>
             <h1 class="text-3xl font-bold text-slate-800 mb-3">¡${NOMBRES_ROL[rol]} registrado!</h1>
             <p class="text-slate-500 text-lg mb-8">
-                El usuario fue registrado correctamente en el sistema SIGCMI.
+                Se envió un enlace de confirmación al correo del usuario para que establezca su contraseña y active su cuenta.
             </p>
             <div class="flex flex-col sm:flex-row gap-3">
                 <a href="/admin/dashboard" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-5 rounded-xl transition">

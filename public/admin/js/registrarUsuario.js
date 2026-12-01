@@ -27,7 +27,7 @@
     aplicarRol();
 
     form.addEventListener("submit", (event) => {
-        if (password.value !== confirmPassword.value) {
+        if (password && confirmPassword && password.value !== confirmPassword.value) {
             event.preventDefault();
             alert("Las contraseñas no coinciden.");
             confirmPassword.focus();

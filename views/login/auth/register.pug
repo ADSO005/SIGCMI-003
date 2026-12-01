@@ -69,6 +69,9 @@ html(lang="es")
           - const mensajeRegistro = typeof mensaje !== "undefined" && mensaje ? mensaje : (typeof success !== "undefined" ? success : null)
           if mensajeRegistro
             p#mensajeExito.form-success(class="mb-4 rounded-md border border-[#059669]/30 bg-[#F1FEF8] p-3" role="status")= mensajeRegistro
+          p(class="mb-4 text-center text-sm text-[#4b5573]")
+            | ¿Ya te registraste y no recibiste el enlace? 
+            a(class="font-semibold text-[#335CD8] underline" href="/auth/resend-registration") Reenviar confirmación
 
           form.register-form(action="/auth/register" method="POST" novalidate=true)
             .form-grid(class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2")

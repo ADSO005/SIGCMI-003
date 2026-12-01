@@ -41,10 +41,11 @@ block content
                           path(stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75")
                       div
                         p(class="text-sm font-bold text-slate-800") Correo Electrónico
-                        p(class="text-xs text-slate-500") Recibe notificaciones por email
+                        p(class="text-xs text-slate-500") Canal obligatorio para recibir notificaciones por correo.
                     label(class="relative inline-flex items-center cursor-pointer")
-                      input(type="checkbox" name="correo" class="sr-only peer" checked=correo)
+                      input#correo-obligatorio(type="checkbox" name="correo" class="sr-only peer" checked=correo aria-label="Correo electrónico obligatorio" aria-describedby="aviso-correo")
                       div(class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600")
+                  p#aviso-correo(role="status" aria-live="polite" class="text-sm text-indigo-800" hidden=!correoObligatorio) El correo electrónico es obligatorio y no se guardará su desactivación.
 
                   //- SMS
                   div(class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-200")
@@ -163,7 +164,7 @@ block content
                       svg(class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8")
                         path(stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z")
                       p(class="text-sm font-bold text-indigo-900") Información importante
-                    p(class="text-xs text-indigo-700/80 leading-relaxed") Las notificaciones te ayudan a estar informado sobre tus citas y diagnósticos. Puedes cambiar estas preferencias en cualquier momento.
+                    p(class="text-xs text-indigo-700/80 leading-relaxed") El correo electrónico es obligatorio. Puedes cambiar las demás preferencias en cualquier momento.
 
                   if success === '1'
                     div#alerta(class="bg-green-100 text-green-800 p-4 rounded-lg transition-opacity duration-500")
@@ -183,4 +184,3 @@ block content
                     button(type="submit" class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm") Guardar Cambios
 
           script(src="/patient/js/notifications.js")
-

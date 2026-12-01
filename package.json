@@ -7,12 +7,14 @@
     "db:migrate": "node scripts/migrate.js",
     "db:migrate:status": "node scripts/migrate.js --status",
     "db:seed": "node scripts/seedLocalUsers.js",
-    "test:db": "node --test tests/database.test.js",
+    "test:db": "node --test tests/node/database.test.js",
     "start": "node server.js",
     "server": "nodemon server.js",
     "css": "npx @tailwindcss/cli -i ./public/css/input.css -o ./public/css/output.css --watch",
-    "dev": "concurrently \"npm run server\" \"npm run css\"",
-    "test": "echo \"No hay pruebas configuradas\"",
+    "css:build": "npx @tailwindcss/cli -i ./public/css/input.css -o ./public/css/output.css",
+    "dev": "npm run server",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
+    "test:auth": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand tests/auth",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
@@ -24,6 +26,13 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/auth/**/*.jest.test.js"
+    ],
+    "transform": {}
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -42,6 +51,7 @@
     "concurrently": "^10.0.4",
     "eslint": "^10.8.0",
     "globals": "^17.8.0",
+    "jest": "^29.7.0",
     "nodemon": "^3.1.14",
     "tailwindcss": "^4.3.3"
   }

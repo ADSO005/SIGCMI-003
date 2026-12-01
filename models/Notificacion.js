@@ -15,15 +15,16 @@ const Notificacion = db.define(
             allowNull: false,
         },
 
-        plantilla_id: {
+        enviado_por: {
             type: DataTypes.INTEGER,
             allowNull: true,
         },
 
-        enviado_por: {
-            type: DataTypes.INTEGER,
-            allowNull: false,
-        },
+        clave_evento: { type: DataTypes.STRING(100), allowNull: true, unique: true },
+        evento: { type: DataTypes.STRING(40), allowNull: true },
+        cita_id: { type: DataTypes.INTEGER, allowNull: true },
+        fecha_cita: { type: DataTypes.DATEONLY, allowNull: true },
+        hora_cita: { type: DataTypes.TIME, allowNull: true },
 
         titulo: {
             type: DataTypes.STRING(150),
@@ -53,7 +54,8 @@ const Notificacion = db.define(
             type: DataTypes.ENUM(
                 "Pendiente",
                 "Enviada",
-                "Error"
+                "Error",
+                "Omitida"
             ),
             defaultValue: "Pendiente",
         },
