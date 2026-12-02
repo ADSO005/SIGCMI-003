@@ -9,6 +9,12 @@
   const consultar = elemento("consultarVersionDiagnostico"), panel = elemento("versionRecienteDiagnostico");
   const modal = elemento("modalAtencion"), cerrarSuperior = elemento("cerrarAtencionSuperior"), cerrarInferior = elemento("cerrarAtencion");
   const finalizar = elemento("finalizarConsulta");
+  const pasoAnterior = elemento("pasoAnteriorAtencion"), pasoSiguiente = elemento("pasoSiguienteAtencion");
+  const panelesPaso = [...form.querySelectorAll("[data-step-panel]")];
+  const indicadoresPaso = [...document.querySelectorAll("[data-step-indicator]")];
+  const nombresRegistro = ["sintomas", "diagnostico", "tratamiento", "notas_adicionales"];
+  const nombresSignos = ["temperatura", "presion_arterial", "altura", "peso", "frecuencia_cardiaca"];
+  const nombresPorPaso = [nombresRegistro, nombresSignos, [], []];
   const estadoGuardado = elemento("estadoGuardadoDiagnostico");
   const camposMedicamentos = elemento("camposMedicamentos");
   const estadoMedicamentos = elemento("estadoMedicamentos");
@@ -26,6 +32,8 @@
   const url = `/medico/citas/${form.dataset.cita}/diagnostico`;
   let revision = null, reciente = null, cargado = false, cargando = false, guardando = false, finalizando = false;
   let conflicto = false, bloqueado = false, cambios = false;
+  let pasoActual = 0;
+  const pasosCompletados = new Set();
   let persistido = false, versionCarga = 0, focoAnterior = null, overflowAnterior = "";
   let valoresGuardados = "";
   let decisionPersistida = "Pendiente", decisionSeleccionada = "";
@@ -78,6 +86,113 @@
     estadoGuardado.textContent = guardando ? "Guardando borrador…" : finalizando ? "Finalizando consulta…" : bloqueado ? "Consulta no editable" : conflicto ? "Conflicto pendiente de revisión"
       : cambios ? "Cambios sin guardar" : !cargado ? (cargando ? "Cargando borrador…" : "Borrador no disponible")
         : persistido ? "Borrador guardado" : "Sin borrador guardado";
+    actualizarPasoUI();
+    renderizarResumen();
+  }
+  function actualizarPasoUI() {
+    const ocupada = !cargado || cargando || guardando || guardandoMedicamentos || finalizando;
+    panelesPaso.forEach((panel, indice) => { panel.hidden = indice !== pasoActual; });
+    pasoAnterior.disabled = ocupada || pasoActual === 0;
+    pasoSiguiente.disabled = ocupada;
+    pasoSiguiente.hidden = pasoActual === panelesPaso.length - 1;
+    finalizar.hidden = pasoActual !== panelesPaso.length - 1;
+    elemento("progresoPasosAtencion").style.width = `${pasoActual / (panelesPaso.length - 1) * 100}%`;
+
+    indicadoresPaso.forEach((indicador, indice) => {
+      const actual = indice === pasoActual;
+      const completado = pasosCompletados.has(indice);
+      const circulo = indicador.querySelector("[data-step-circle]");
+      const numero = indicador.querySelector("[data-step-number]");
+      const check = indicador.querySelector("[data-step-check]");
+      const nombre = indicador.querySelector("[data-step-name]");
+
+      if (actual) indicador.setAttribute("aria-current", "step");
+      else indicador.removeAttribute("aria-current");
+
+      circulo.classList.remove("bg-[#2D5FB9]", "bg-emerald-600", "bg-slate-200", "text-white", "text-slate-600", "ring-4", "ring-blue-100");
+      nombre.classList.remove("text-[#2D5FB9]", "text-emerald-800", "text-slate-500");
+      if (completado) {
+        circulo.classList.add("bg-emerald-600", "text-white");
+        nombre.classList.add("text-emerald-800");
+      } else if (actual) {
+        circulo.classList.add("bg-[#2D5FB9]", "text-white", "ring-4", "ring-blue-100");
+        nombre.classList.add("text-[#2D5FB9]");
+      } else {
+        circulo.classList.add("bg-slate-200", "text-slate-600");
+        nombre.classList.add("text-slate-500");
+      }
+      numero.hidden = completado;
+      check.hidden = !completado;
+    });
+  }
+  function renderizarResumen() {
+    form.querySelectorAll("[data-resumen-campo]").forEach(nodo => {
+      const nombre = nodo.dataset.resumenCampo;
+      const valor = campos[nombre]?.value.trim();
+      nodo.textContent = valor ? valor + (nodo.dataset.resumenUnidad || "") : "No registrado";
+    });
+
+    const decision = decisionSeleccionada || decisionPersistida;
+    const decisionResumen = elemento("resumenDecisionMedicamentos");
+    const cantidadResumen = elemento("resumenCantidadMedicamentos");
+    const listaResumen = elemento("resumenMedicamentos");
+    const medicamentos = [...medicamentosGuardados, ...medicamentosPendientes];
+
+    decisionResumen.textContent = decision === "No requiere"
+      ? "No requiere medicamentos"
+      : decision === "Requiere"
+        ? "Requiere medicamentos"
+        : "Decisión de medicamentos pendiente";
+    cantidadResumen.textContent = `${medicamentos.length} ${medicamentos.length === 1 ? "medicamento registrado" : "medicamentos registrados"}`;
+    listaResumen.replaceChildren();
+    medicamentos.forEach(medicamento => {
+      const item = document.createElement("li");
+      item.className = "min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 [overflow-wrap:anywhere]";
+      const nombre = document.createElement("p");
+      nombre.className = "font-semibold text-slate-900";
+      nombre.textContent = medicamento.nombre_medicamento;
+      const indicaciones = document.createElement("p");
+      indicaciones.className = "mt-1 whitespace-pre-wrap";
+      indicaciones.textContent = `Dosis: ${medicamento.dosis} · Frecuencia: ${medicamento.frecuencia} · Duración: ${medicamento.duracion}`;
+      item.append(nombre, indicaciones);
+      listaResumen.appendChild(item);
+    });
+  }
+  function invalidarProgresoDesde(indice) {
+    for (let paso = indice; paso < panelesPaso.length; paso++) pasosCompletados.delete(paso);
+  }
+  function cambiarPaso(indice) {
+    if (indice < 0 || indice >= panelesPaso.length || indice > pasoActual) return;
+    pasoActual = indice;
+    actualizarControles();
+    elemento("cuerpoAtencion").scrollTop = 0;
+    const titulo = panelesPaso[indice].querySelector("h3, legend");
+    titulo?.focus?.();
+  }
+  function avanzarPaso() {
+    if (pasoActual >= panelesPaso.length - 1 || cargando || guardando || guardandoMedicamentos || finalizando) return;
+    if (!validarCampos(nombresPorPaso[pasoActual])) return;
+    if (pasoActual === 1 && (!persistido || cambios)) {
+      avisar("Guarda el diagnóstico antes de continuar con los medicamentos.", true);
+      guardar.focus();
+      return;
+    }
+    if (pasoActual === 2) {
+      const decisionCompleta = decisionPersistida === "No requiere"
+        ? medicamentosGuardados.length === 0
+        : decisionPersistida === "Requiere" && medicamentosGuardados.length > 0;
+      if (!medicamentosCargados || decisionPersistida === "Pendiente" || !decisionCompleta
+        || medicamentosPendientes.length || hayCambiosDecision() || conflictoMedicamentos) {
+        estadoMedicamentos.textContent = "Guarda y confirma la decisión y los medicamentos antes de revisar el resumen.";
+        estadoMedicamentos.focus();
+        return;
+      }
+    }
+    pasosCompletados.add(pasoActual);
+    pasoActual++;
+    actualizarControles();
+    elemento("cuerpoAtencion").scrollTop = 0;
+    panelesPaso[pasoActual].querySelector("h3, legend")?.focus?.();
   }
   function hayCambiosDecision() {
     return decisionSeleccionada !== "" && decisionSeleccionada !== decisionPersistida;
@@ -136,6 +251,7 @@
       quitar.textContent = "Quitar de pendientes";
       quitar.addEventListener("click", () => {
         medicamentosPendientes.splice(indice, 1);
+        invalidarProgresoDesde(2);
         actualizarControles();
       });
       tarjeta.appendChild(quitar);
@@ -234,6 +350,7 @@
       frecuencia: camposNuevoMedicamento.frecuencia.value.trim(),
       duracion: camposNuevoMedicamento.duracion.value.trim()
     });
+    invalidarProgresoDesde(2);
     Object.values(camposNuevoMedicamento).forEach(input => { input.value = ""; });
     actualizarControles();
     camposNuevoMedicamento.nombre_medicamento.focus();
@@ -390,9 +507,9 @@
       if (version === versionCarga) { cargando = false; actualizarControles(); }
     }
   }
-  function validarCampos() {
+  function validarCampos(camposAValidar = nombres) {
     const escalas = { temperatura: [4, 1], altura: [4, 2], peso: [5, 2] };
-    for (const nombre of nombres) {
+    for (const nombre of camposAValidar) {
       const campo = campos[nombre], texto = campo.value.trim();
       let error = "";
       if (nombre === "diagnostico" && !texto) error = "El diagnóstico es obligatorio y no puede contener solo espacios.";
@@ -480,10 +597,18 @@
   }
   form.addEventListener("submit", enviar);
   finalizar.addEventListener("click", finalizarAtencion);
+  pasoAnterior.addEventListener("click", () => cambiarPaso(pasoActual - 1));
+  pasoSiguiente.addEventListener("click", avanzarPaso);
+  document.querySelectorAll("[data-editar-paso]").forEach(boton => {
+    boton.addEventListener("click", () => cambiarPaso(Number(boton.dataset.editarPaso)));
+  });
   guardarMedicamentos.addEventListener("click", guardarDecisionMedicamentos);
   elemento("agregarMedicamento").addEventListener("click", agregarMedicamentoPendiente);
   [decisionRequiere, decisionNoRequiere].forEach(opcion => opcion.addEventListener("change", () => {
-    if (opcion.checked) decisionSeleccionada = opcion.value;
+    if (opcion.checked) {
+      decisionSeleccionada = opcion.value;
+      invalidarProgresoDesde(2);
+    }
     actualizarControles();
   }));
   revisarMedicamentos.addEventListener("click", async () => {
@@ -510,6 +635,8 @@
   form.addEventListener("input", event => {
     // La selección de los radios se procesa en change; no restablecerla antes.
     if (event.target.name === "decision_medicamentos") return;
+    const panel = event.target.closest("[data-step-panel]");
+    if (panel) invalidarProgresoDesde(Number(panel.dataset.stepPanel));
     cambios = contenidoFormulario() !== valoresGuardados;
     event.target.setCustomValidity?.("");
     event.target.removeAttribute("aria-invalid");
@@ -535,11 +662,14 @@
   function abrir(event) {
     event?.preventDefault();
     if (modal.open) return;
+    pasoActual = 0;
+    pasosCompletados.clear();
     focoAnterior = event?.currentTarget || document.querySelector(`[data-continuar-cita="${form.dataset.cita}"]`) || document.activeElement;
     overflowAnterior = document.body.style.overflow;
     modal.showModal(); // El diálogo nativo mantiene el foco dentro y deja inerte el fondo.
     document.body.style.overflow = "hidden";
     elemento("cuerpoAtencion").scrollTop = 0;
+    actualizarControles();
     cerrarSuperior.focus();
     cargar();
   }
