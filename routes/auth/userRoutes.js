@@ -1,5 +1,5 @@
 import express from "express";
-import { formRegister, register } from "../../controllers/auth/register.js";
+import { cargarTerminosRegistro, formRegister, register } from "../../controllers/auth/register.js";
 import { formResendRegistration, resendRegistration } from "../../controllers/auth/resendRegistration.js";
 import { confirmRegister, confirmAdminCreatedAccount, setAdminAccountPassword } from "../../controllers/auth/confirmation.js";
 import { formRecoverPassword, recoverPassword } from "../../controllers/auth/recoverPassword.js";
@@ -43,8 +43,11 @@ router.post("/login", desdeHomepage("login"), login);
 // Registro
 // ===============================
 
-router.get("/register", desdeHomepage("register"), formRegister);
-router.post("/register", desdeHomepage("register"), register);
+router.get("/register", desdeHomepage("register"), cargarTerminosRegistro, formRegister);
+router.get("/terminos-y-condiciones", (req, res) => {
+    return res.render("login/auth/terminos", { titulo: "Términos y condiciones de SIGCMI" });
+});
+router.post("/register", desdeHomepage("register"), cargarTerminosRegistro, register);
 router.get("/resend-registration", formResendRegistration);
 router.post("/resend-registration", resendRegistration);
 router.get("/confirm-register/:token", confirmRegister);

@@ -184,6 +184,18 @@ html(lang="es")
                   if typeof errors !== 'undefined' && errors && errors.confirmPassword
                     span.form-error= errors.confirmPassword.msg
 
+            if terminosRegistro
+              - const errorTerminos = typeof errors !== 'undefined' && errors && errors.aceptarTerminos
+              .form-group(class="mt-4 flex w-full min-w-0 flex-col gap-2")
+                .flex.items-start.gap-3.rounded-xl.border.bg-white.px-4.py-3(class=errorTerminos ? "border-red-500" : "border-[#E2E8F0]")
+                  input#aceptarTerminos(class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#335CD8]" type="checkbox" name="aceptarTerminos" value="si" required checked=typeof formData !== 'undefined' && formData && formData.aceptarTerminos === "si" aria-invalid=errorTerminos ? "true" : undefined aria-describedby=errorTerminos ? "errorTerminos" : undefined)
+                  .min-w-0
+                    label.form-label(class="cursor-pointer text-sm font-medium text-[#001B4D]" for="aceptarTerminos") Acepto los términos y condiciones
+                      span(class="ml-1 text-red-500" aria-hidden="true") *
+                    a(class="block w-fit text-sm font-semibold text-[#335CD8] underline" href=terminosRegistro target="_blank" rel="noopener noreferrer") Leer los términos y condiciones
+                if errorTerminos
+                  span#errorTerminos.form-error(role="alert")= errorTerminos.msg
+
             .form-actions(class="mt-6 flex items-center justify-center gap-4")
               button.btn-primary(class="w-full cursor-pointer rounded-full bg-[#335CD8] py-4 text-base font-semibold text-white transition-all duration-250 ease-[ease] hover:-translate-y-[2px] hover:bg-[#263F9D] active:scale-[0.98] md:w-auto md:px-16" type="submit") Crear cuenta
               a.whatsapp-fab(class="fixed right-6 bottom-6 z-[999] flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-2xl text-white shadow-lg transition-transform duration-250 hover:scale-[1.08] md:static md:h-12 md:w-12 md:text-xl" href="https://wa.me/573112222222" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp")
