@@ -111,10 +111,9 @@ const logout = async (req, res) => {
             }
         }
     }
-
     res.clearCookie("cookieLogin");
 
-    return res.redirect("/auth/login");
+    return res.redirect("/");
 
 };
 

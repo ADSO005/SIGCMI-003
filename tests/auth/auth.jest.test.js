@@ -22,13 +22,14 @@ const { login } = await import('../../controllers/auth/login.js');
 const { register } = await import('../../controllers/auth/register.js');
 const { recoverPassword } = await import('../../controllers/auth/recoverPassword.js');
 
-const response = () => ({ status: jest.fn().mockReturnThis(), render: jest.fn().mockReturnThis(), cookie: jest.fn().mockReturnThis(), redirect: jest.fn().mockReturnThis() });
+const response = () => ({ status: jest.fn().mockReturnThis(), render: jest.fn().mockReturnThis(), cookie: jest.fn().mockReturnThis(), clearCookie: jest.fn().mockReturnThis(), redirect: jest.fn().mockReturnThis() });
 
 beforeEach(() => jest.clearAllMocks());
 
 test('homepage muestra la pagina publica', () => {
     const res = response();
     mostrarHomepage({}, res);
+    expect(res.clearCookie).toHaveBeenCalledWith('entradaAuth');
     expect(res.render).toHaveBeenCalledWith('homepage/homepage');
 });
 

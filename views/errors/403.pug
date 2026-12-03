@@ -1,0 +1,39 @@
+doctype html
+html(lang="es")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    meta(name="theme-color" content="#f3f8fd")
+    meta(name="description" content="No tienes permisos para acceder a esta página.")
+    title= titulo
+    link(rel="stylesheet" href="/shared/css/error-pages.css")
+  body.error-page
+    svg.error-waves(aria-hidden="true" viewBox="0 0 1600 950" preserveAspectRatio="none" focusable="false")
+      path(d="M0 0h850C644 56 475 150 304 213 190 255 82 287 0 365Z" fill="#dceeff")
+      path(d="M0 0h640C463 81 321 168 187 233 117 267 52 303 0 335Z" fill="#c5e4ff" opacity="0.82")
+      path(d="M1600 950H722c216-57 382-151 548-213 116-43 234-73 330-148Z" fill="#dceeff")
+      path(d="M1600 950H963c183-75 326-160 460-226 67-33 126-63 177-98Z" fill="#c5e4ff" opacity="0.82")
+    header.error-brand(aria-label="SIGCMI, Sistema Integral de Gestión de Citas Médicas")
+      span.error-brand__symbol(aria-hidden="true")
+        img(src="/patient/img/logo-homepage.png" alt="")
+      span.error-brand__name SIGCMI
+      span.error-brand__divider(aria-hidden="true")
+      span.error-brand__description Sistema Integral de Gestión #[br] de Citas Médicas
+    main.error-content(aria-labelledby="error-title")
+      img.error-illustration(
+        src="/shared/img/medical-403.png"
+        alt="Ilustración de una ventana protegida, un candado y una identificación con acceso restringido"
+        width="1536"
+        height="1024"
+      )
+      p.error-code(aria-hidden="true") 403
+      h1#error-title.error-title
+        span.error-title__line(aria-hidden="true")
+        | Acceso denegado
+        span.error-title__line(aria-hidden="true")
+      p.error-description No tienes permisos para acceder a esta página.
+      a.error-home(href="/error/inicio")
+        svg(aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false")
+          path(d="m3 10 9-7 9 7")
+          path(d="M5 9v12h14V9M9 21v-7h6v7")
+        | Volver al inicio

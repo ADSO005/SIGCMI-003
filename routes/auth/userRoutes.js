@@ -20,15 +20,31 @@ const router = express.Router();
 // ===============================
 
 router.get("/homepage", mostrarHomepage); // Muestra la página pública de entrada.
-router.get("/login", formLogin); // Muestra el formulario de inicio de sesión.
-router.post("/login", login); // Procesa las credenciales y crea la sesión.
+router.get("/entrada/:destino", (req, res) => {
+    const { destino } = req.params;
+    if (req.cookies.visitaHomepage !== "1" || !["login", "register"].includes(destino)) {
+        return res.redirect("/");
+    }
+    res.cookie("entradaAuth", destino, { httpOnly: true, sameSite: "lax" });
+    return res.redirect(`/auth/${destino}`);
+});
+
+const desdeHomepage = (destino) => (req, res, next) => {
+    if (req.cookies.visitaHomepage !== "1" || req.cookies.entradaAuth !== destino) {
+        return res.redirect("/");
+    }
+    next();
+};
+
+router.get("/login", desdeHomepage("login"), formLogin);
+router.post("/login", desdeHomepage("login"), login);
 
 // ===============================
 // Registro
 // ===============================
 
-router.get("/register", formRegister);
-router.post("/register", register);
+router.get("/register", desdeHomepage("register"), formRegister);
+router.post("/register", desdeHomepage("register"), register);
 router.get("/resend-registration", formResendRegistration);
 router.post("/resend-registration", resendRegistration);
 router.get("/confirm-register/:token", confirmRegister);
