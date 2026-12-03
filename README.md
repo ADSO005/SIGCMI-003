@@ -27,7 +27,6 @@ SIGCMI is an intelligent medical appointment management system built with Node.j
 ### Authentication & Security
 - JSON Web Token (JWT)
 - Bcrypt
-- Express Validator
 - Cookie Parser
 
 ### Frontend
