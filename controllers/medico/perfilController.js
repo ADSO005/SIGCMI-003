@@ -4,6 +4,7 @@ import Medico from "../../models/Medico.js";
 import Especialidad from "../../models/Especialidad.js";
 import Horario from "../../models/Horario.js";
 import Usuario from "../../models/Usuario.js";
+import { getPasswordPolicyError } from "../../helpers/passwordPolicy.js";
 
 const diasSemana = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
 
@@ -178,6 +179,7 @@ export const cambiarContrasenaMedico = async (req, res) => {
         const passwordActual = typeof body.passwordActual === "string" ? body.passwordActual : "";
         const passwordNueva = typeof body.passwordNueva === "string" ? body.passwordNueva : "";
         const confirmarPassword = typeof body.confirmarPassword === "string" ? body.confirmarPassword : "";
+        const passwordPolicyError = getPasswordPolicyError(passwordNueva);
 
         let errorPassword = "";
         if (!passwordActual || !passwordNueva || !confirmarPassword) {
@@ -186,12 +188,8 @@ export const cambiarContrasenaMedico = async (req, res) => {
             errorPassword = "La contraseña actual no es correcta.";
         } else if (passwordNueva !== confirmarPassword) {
             errorPassword = "La contraseña nueva y su confirmación no coinciden.";
-        } else if (Buffer.byteLength(passwordNueva, "utf8") > 72) {
-            errorPassword = "La contraseña es demasiado larga. Prueba con una más corta.";
-        } else if (passwordNueva.length < 6
-            || !/[A-Za-z]/.test(passwordNueva) || !/\d/.test(passwordNueva)
-            || !/[^A-Za-z\d]/.test(passwordNueva)) {
-            errorPassword = "Usa al menos 6 caracteres e incluye una letra, un número y un carácter especial.";
+        } else if (passwordPolicyError) {
+            errorPassword = passwordPolicyError;
         } else if (await bcrypt.compare(passwordNueva, req.usuario.password)) {
             errorPassword = "La contraseña nueva debe ser diferente a la actual.";
         }
