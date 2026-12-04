@@ -12,6 +12,11 @@ const normalizePersonName = (value) => typeof value === "string"
     .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => `${separator}${letter.toLocaleUpperCase("es-CO")}`)
   : "";
 
+const cargarTerminosRegistro = (req, res, next) => {
+  res.locals.terminosRegistro = "/auth/terminos-y-condiciones";
+  return next();
+};
+
 // Muestra el formulario para crear una cuenta de paciente.
 const formRegister = (req, res) => {
   res.render("login/auth/register", { titulo: "Crear Cuenta" });
@@ -32,6 +37,9 @@ const register = async (req, res) => {
     const tipoDocumentoLimpio = typeof tipoDocumento === "string" ? tipoDocumento.trim() : "";
     const numeroDocumentoLimpio = typeof numeroDocumento === "string" ? numeroDocumento.trim() : "";
     const errors = {};
+    if (req.body.aceptarTerminos !== "si") {
+      errors.aceptarTerminos = { msg: "Lee y acepta los términos y condiciones." };
+    }
     const formData = {
       ...req.body,
       nombres: nombresLimpios,
@@ -181,6 +189,7 @@ const register = async (req, res) => {
       departamento: departamento || null,
       ciudad: ciudad || null,
       password: passwordHash,
+      terminos_condiciones: new Date(),
       token,
       token_expira: expiration
     });
@@ -236,4 +245,4 @@ const register = async (req, res) => {
   }
 };
 
-export { formRegister, register };
+export { cargarTerminosRegistro, formRegister, register };
