@@ -4,38 +4,38 @@ dialog#modalAtencion(aria-modal="true" aria-labelledby="tituloAtencionMedica" cl
       h2#tituloAtencionMedica(class="text-lg font-bold sm:text-xl") Atención médica
       p#estadoGuardadoDiagnostico(role="status" aria-live="polite" class="mt-1 text-xs text-white/90") Cargando diagnóstico…
     button#cerrarAtencionSuperior(type="button" aria-label="Cerrar atención médica" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-2xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50") ×
-  section#contextoConsulta(aria-labelledby="tituloDatosConsulta" class="mx-4 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white p-3 [overflow-wrap:anywhere] sm:mx-5 sm:p-4")
-    div(class="flex min-w-0 flex-wrap items-center justify-between gap-2")
-      div(class="min-w-0")
-        h3#tituloDatosConsulta(class="text-xs font-medium text-slate-500") Paciente
-        p(class="font-semibold text-slate-900")= contextoConsulta.paciente
-      span(class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800")
-        span(class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true")
-        | En Curso
-    dl(class="mt-2 grid min-w-0 grid-cols-1 gap-2 text-xs sm:grid-cols-2")
-      div(class="min-w-0")
-        dt(class="text-slate-500") Fecha y hora
-        dd(class="mt-0.5 flex min-w-0 flex-wrap items-center gap-2 font-medium text-slate-800")
-          time(datetime=contextoConsulta.fecha)= contextoConsulta.fechaLegible
-          time(datetime=`${contextoConsulta.fecha}T${contextoConsulta.hora}`)= contextoConsulta.hora.slice(0, 5)
-      div(class="min-w-0")
-        dt(class="text-slate-500") Motivo
-        dd(class="mt-0.5 whitespace-pre-wrap text-slate-700")= contextoConsulta.motivo
-  nav#navegacionPasosAtencion(aria-label="Progreso de la atención médica" class="medical-consultation-steps mx-4 my-3 shrink-0 sm:mx-5")
-    div(class="medical-step-track" aria-hidden="true")
-      div#progresoPasosAtencion(class="medical-step-progress")
-    ol(class="medical-step-list")
-      each paso, indice in ["Registro clínico", "Signos vitales", "Medicamentos", "Resumen"]
-        li(class="min-w-0")
-          button(type="button" data-step-indicator=indice disabled=(indice > 0) aria-current=indice === 0 ? "step" : undefined aria-label=`Paso ${indice + 1}: ${paso}` class="medical-step-indicator")
-            span(data-step-circle class="medical-step-circle")
-              span(data-step-number)= indice + 1
-              svg(data-step-check hidden class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true")
-                path(d="m5 12 4 4L19 6")
-            span(class="medical-step-copy")
-              span(data-step-name class="medical-step-name")= paso
-              span(data-step-state class="medical-step-state")= indice === 0 ? "En progreso" : "Pendiente"
   div#cuerpoAtencion(class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[#F5F7FC] px-4 pb-4 sm:px-5")
+    section#contextoConsulta(aria-labelledby="tituloDatosConsulta" class="mt-3 shrink-0 rounded-xl border border-slate-200 bg-white p-3 [overflow-wrap:anywhere] sm:p-4")
+      div(class="flex min-w-0 flex-wrap items-center justify-between gap-2")
+        div(class="min-w-0")
+          h3#tituloDatosConsulta(class="text-xs font-medium text-slate-500") Paciente
+          p(class="font-semibold text-slate-900")= contextoConsulta.paciente
+        span(class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800")
+          span(class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true")
+          | En Curso
+      dl(class="mt-2 grid min-w-0 grid-cols-1 gap-2 text-xs sm:grid-cols-2")
+        div(class="min-w-0")
+          dt(class="text-slate-500") Fecha y hora
+          dd(class="mt-0.5 flex min-w-0 flex-wrap items-center gap-2 font-medium text-slate-800")
+            time(datetime=contextoConsulta.fecha)= contextoConsulta.fechaLegible
+            time(datetime=`${contextoConsulta.fecha}T${contextoConsulta.hora}`)= contextoConsulta.hora.slice(0, 5)
+        div(class="min-w-0")
+          dt(class="text-slate-500") Motivo
+          dd(class="mt-0.5 whitespace-pre-wrap text-slate-700")= contextoConsulta.motivo
+    nav#navegacionPasosAtencion(aria-label="Progreso de la atención médica" class="medical-consultation-steps my-3 shrink-0")
+      div(class="medical-step-track" aria-hidden="true")
+        div#progresoPasosAtencion(class="medical-step-progress")
+      ol(class="medical-step-list")
+        each paso, indice in ["Registro clínico", "Signos vitales", "Medicamentos", "Resumen"]
+          li(class="min-w-0")
+            button(type="button" data-step-indicator=indice disabled=(indice > 0) aria-current=indice === 0 ? "step" : undefined aria-label=`Paso ${indice + 1}: ${paso}` class="medical-step-indicator")
+              span(data-step-circle class="medical-step-circle")
+                span(data-step-number)= indice + 1
+                svg(data-step-check hidden class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true")
+                  path(d="m5 12 4 4L19 6")
+              span(class="medical-step-copy")
+                span(data-step-name class="medical-step-name")= paso
+                span(data-step-state class="medical-step-state")= indice === 0 ? "En progreso" : "Pendiente"
     include diagnosticoForm.pug
   footer(class="flex shrink-0 flex-wrap justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6")
     button#cerrarAtencion(type="button" class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto") Cerrar
