@@ -3,10 +3,14 @@ mixin campoDiagnostico(nombre, etiqueta, largo=false, requerido=false)
     label(for=`diagnostico-${nombre}` class="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700")
       span= etiqueta
       span(class=requerido ? "inline-flex rounded-full border border-blue-200 bg-white/75 px-2 py-0.5 text-[10px] font-semibold text-blue-700" : "inline-flex rounded-full border border-slate-200 bg-white/75 px-2 py-0.5 text-[10px] font-medium text-slate-600")= requerido ? "Obligatorio" : "Opcional"
+    - const limiteCaracteres = nombre === "sintomas" || nombre === "tratamiento" ? 1000 : 500
     if largo
-      textarea(id=`diagnostico-${nombre}` name=nombre data-label=etiqueta required=requerido maxlength="65535" rows="3" class="block min-w-0 w-full resize-y rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 focus:border-[#465DE5]")
+      textarea(id=`diagnostico-${nombre}` name=nombre data-label=etiqueta required=requerido maxlength=limiteCaracteres rows="3" placeholder=nombre === "sintomas" ? "Dolor de cabeza y malestar general desde hace dos días" : nombre === "diagnostico" ? "Ej. Cefalea tensional" : nombre === "tratamiento" ? "Indica el tratamiento recomendado" : "Agrega información clínica relevante" class="block min-w-0 w-full resize-y rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 focus:border-[#465DE5]")
+      p(class="mt-1 flex justify-between gap-2 text-xs text-slate-500" aria-live="off")
+        span Máximo #{limiteCaracteres} caracteres
+        span(data-character-count-for=nombre data-character-limit=limiteCaracteres) 0/#{limiteCaracteres}
     else
-      input(id=`diagnostico-${nombre}` name=nombre data-label=etiqueta type="text" inputmode=nombre === "frecuencia_cardiaca" ? "numeric" : nombre === "presion_arterial" ? "text" : "decimal" maxlength=nombre === "presion_arterial" ? "20" : undefined placeholder=nombre === "presion_arterial" ? "120/80" : undefined class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 focus:border-[#465DE5]")
+      input(id=`diagnostico-${nombre}` name=nombre data-label=etiqueta type="text" inputmode=nombre === "frecuencia_cardiaca" ? "numeric" : nombre === "presion_arterial" ? "text" : "decimal" maxlength=nombre === "presion_arterial" ? "20" : undefined placeholder=nombre === "temperatura" ? "Ej. 36.5 (36.1–37.2 °C adulto)" : nombre === "presion_arterial" ? "Ej. 118/76 (<120/<80 mmHg adulto)" : nombre === "altura" ? "Ej. 1.75 m (sin rango único)" : nombre === "peso" ? "Ej. 70.5" : nombre === "frecuencia_cardiaca" ? "Ej. 72 (60–100 lpm en reposo adulto)" : undefined class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900 focus:border-[#465DE5]")
 
 form#formDiagnostico(data-cita=contextoConsulta.id_cita data-estado-completada=estadoCompletadaId novalidate class="min-w-0")
   p#mensajeDiagnostico(role="status" aria-live="polite" tabindex="-1" class="mb-3 text-sm text-slate-700 [overflow-wrap:anywhere]") Cargando diagnóstico…
@@ -50,22 +54,34 @@ form#formDiagnostico(data-cita=contextoConsulta.id_cita data-estado-completada=e
           label(for="nuevoNombreMedicamento" class="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700")
             span Nombre
             span(class="inline-flex rounded-full border border-blue-200 bg-white/75 px-2 py-0.5 text-[10px] font-semibold text-blue-700") Obligatorio
-          input#nuevoNombreMedicamento(type="text" maxlength="150" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          input#nuevoNombreMedicamento(type="text" maxlength="150" placeholder="Ej. Acetaminofén" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          p(class="mt-1 text-right text-xs text-slate-500")
+            span(data-character-count-for="nombre_medicamento") 0
+            | / 150 caracteres
         div(class="min-w-0")
           label(for="nuevaDosisMedicamento" class="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700")
             span Dosis
             span(class="inline-flex rounded-full border border-blue-200 bg-white/75 px-2 py-0.5 text-[10px] font-semibold text-blue-700") Obligatorio
-          input#nuevaDosisMedicamento(type="text" maxlength="100" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          input#nuevaDosisMedicamento(type="text" maxlength="100" placeholder="Ej. 500 mg" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          p(class="mt-1 text-right text-xs text-slate-500")
+            span(data-character-count-for="dosis") 0
+            | / 100 caracteres
         div(class="min-w-0")
           label(for="nuevaFrecuenciaMedicamento" class="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700")
             span Frecuencia
             span(class="inline-flex rounded-full border border-blue-200 bg-white/75 px-2 py-0.5 text-[10px] font-semibold text-blue-700") Obligatorio
-          input#nuevaFrecuenciaMedicamento(type="text" maxlength="100" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          input#nuevaFrecuenciaMedicamento(type="text" maxlength="100" placeholder="Ej. Cada 8 horas" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          p(class="mt-1 text-right text-xs text-slate-500")
+            span(data-character-count-for="frecuencia") 0
+            | / 100 caracteres
         div(class="min-w-0")
           label(for="nuevaDuracionMedicamento" class="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700")
             span Duración
             span(class="inline-flex rounded-full border border-blue-200 bg-white/75 px-2 py-0.5 text-[10px] font-semibold text-blue-700") Obligatorio
-          input#nuevaDuracionMedicamento(type="text" maxlength="100" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          input#nuevaDuracionMedicamento(type="text" maxlength="100" placeholder="Ej. Durante 5 días" autocomplete="off" class="block min-w-0 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900")
+          p(class="mt-1 text-right text-xs text-slate-500")
+            span(data-character-count-for="duracion") 0
+            | / 100 caracteres
         button#agregarMedicamento(type="button" class="w-fit rounded-lg border border-[#2D5FB9] bg-white px-3 py-2 text-sm font-semibold text-[#2D5FB9] hover:bg-blue-50 sm:col-span-2") Agregar a la lista
       ul#medicamentosPendientes(aria-label="Medicamentos pendientes de guardar" class="space-y-2")
       div

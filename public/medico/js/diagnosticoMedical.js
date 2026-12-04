@@ -43,6 +43,20 @@
   let medicamentosRevisados = false;
 
   const contenidoFormulario = () => JSON.stringify(nombres.map(nombre => campos[nombre].value));
+  const contadoresCaracteres = [...document.querySelectorAll("[data-character-count-for]")];
+  function actualizarContadoresCaracteres() {
+    contadoresCaracteres.forEach(contador => {
+      const campo = campos[contador.dataset.characterCountFor] || camposNuevoMedicamento[contador.dataset.characterCountFor];
+      if (campo) {
+        const total = [...campo.value].length;
+        contador.textContent = contador.dataset.characterLimit ? `${total}/${contador.dataset.characterLimit}` : String(total);
+      }
+    });
+  }
+  contadoresCaracteres.forEach(contador => {
+    const campo = campos[contador.dataset.characterCountFor] || camposNuevoMedicamento[contador.dataset.characterCountFor];
+    campo?.addEventListener("input", actualizarContadoresCaracteres);
+  });
 
   function avisar(texto, error = false) {
     mensaje.textContent = texto;
@@ -88,6 +102,7 @@
         : persistido ? "Borrador guardado" : "Sin borrador guardado";
     actualizarPasoUI();
     renderizarResumen();
+    actualizarContadoresCaracteres();
   }
   function actualizarPasoUI() {
     const ocupada = !cargado || cargando || guardando || guardandoMedicamentos || finalizando;
@@ -96,31 +111,24 @@
     pasoSiguiente.disabled = ocupada;
     pasoSiguiente.hidden = pasoActual === panelesPaso.length - 1;
     finalizar.hidden = pasoActual !== panelesPaso.length - 1;
-    elemento("progresoPasosAtencion").style.width = `${pasoActual / (panelesPaso.length - 1) * 100}%`;
+    const progreso = elemento("progresoPasosAtencion");
+    if (progreso) progreso.style.width = `${pasoActual / (panelesPaso.length - 1) * 100}%`;
 
     indicadoresPaso.forEach((indicador, indice) => {
       const actual = indice === pasoActual;
       const completado = pasosCompletados.has(indice);
-      const circulo = indicador.querySelector("[data-step-circle]");
       const numero = indicador.querySelector("[data-step-number]");
       const check = indicador.querySelector("[data-step-check]");
-      const nombre = indicador.querySelector("[data-step-name]");
+      const estado = indicador.querySelector("[data-step-state]");
 
       if (actual) indicador.setAttribute("aria-current", "step");
       else indicador.removeAttribute("aria-current");
 
-      circulo.classList.remove("bg-[#2D5FB9]", "bg-emerald-600", "bg-slate-200", "text-white", "text-slate-600", "ring-4", "ring-blue-100");
-      nombre.classList.remove("text-[#2D5FB9]", "text-emerald-800", "text-slate-500");
-      if (completado) {
-        circulo.classList.add("bg-emerald-600", "text-white");
-        nombre.classList.add("text-emerald-800");
-      } else if (actual) {
-        circulo.classList.add("bg-[#2D5FB9]", "text-white", "ring-4", "ring-blue-100");
-        nombre.classList.add("text-[#2D5FB9]");
-      } else {
-        circulo.classList.add("bg-slate-200", "text-slate-600");
-        nombre.classList.add("text-slate-500");
-      }
+      indicador.disabled = ocupada || indice > pasoActual;
+      indicador.classList.toggle("is-current", actual);
+      indicador.classList.toggle("is-completed", completado);
+      indicador.classList.toggle("is-pending", !actual && !completado);
+      estado.textContent = actual ? "En progreso" : completado ? "Completado" : "Pendiente";
       numero.hidden = completado;
       check.hidden = !completado;
     });
@@ -598,6 +606,9 @@
   form.addEventListener("submit", enviar);
   finalizar.addEventListener("click", finalizarAtencion);
   pasoAnterior.addEventListener("click", () => cambiarPaso(pasoActual - 1));
+  indicadoresPaso.forEach((indicador, indice) => {
+    indicador.addEventListener("click", () => cambiarPaso(indice));
+  });
   pasoSiguiente.addEventListener("click", avanzarPaso);
   document.querySelectorAll("[data-editar-paso]").forEach(boton => {
     boton.addEventListener("click", () => cambiarPaso(Number(boton.dataset.editarPaso)));
