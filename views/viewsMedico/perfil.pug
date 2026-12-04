@@ -145,18 +145,6 @@ block content
                   span No tienes horarios aprobados vigentes.
           p(class="mt-4 text-xs leading-5 text-slate-600") La especialidad y los datos profesionales son de solo lectura en este perfil.
 
-        section(class="rounded-3xl border border-violet-200 bg-gradient-to-br from-white to-violet-50 p-6 shadow-sm sm:p-8")
-          div(class="mb-5 flex items-center gap-3")
-            svg(class="h-7 w-7 shrink-0 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
-              path(d="M3 10.5 12 3l9 7.5")
-              path(d="M5 9.5V21h14V9.5M9 21v-7h6v7")
-            h2(class="text-xl font-bold text-[#10285e]") Dirección de residencia
-          dl(class="grid grid-cols-1 gap-3 sm:grid-cols-2")
-            each etiqueta in ["Dirección", "Departamento", "Ciudad o municipio"]
-              div(class="rounded-xl border border-violet-100 bg-white/80 p-4")
-                dt(class="text-xs font-semibold uppercase tracking-wide text-slate-500")= etiqueta
-                dd(class="mt-1 text-sm text-slate-600") No registrada en el perfil médico
-
         section(class="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-100 p-6 shadow-sm sm:p-8")
           div(class="flex items-start gap-4")
             svg(class="h-8 w-8 shrink-0 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
