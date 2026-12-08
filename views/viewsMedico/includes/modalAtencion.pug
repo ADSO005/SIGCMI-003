@@ -23,16 +23,12 @@ dialog#modalAtencion(aria-modal="true" aria-labelledby="tituloAtencionMedica" cl
           dt(class="text-slate-500") Motivo
           dd(class="mt-0.5 whitespace-pre-wrap text-slate-700")= contextoConsulta.motivo
     nav#navegacionPasosAtencion(aria-label="Progreso de la atención médica" class="medical-consultation-steps my-3 shrink-0")
-      div(class="medical-step-track" aria-hidden="true")
-        div#progresoPasosAtencion(class="medical-step-progress")
       ol(class="medical-step-list")
         each paso, indice in ["Registro clínico", "Signos vitales", "Medicamentos", "Resumen"]
           li(class="min-w-0")
             button(type="button" data-step-indicator=indice disabled=(indice > 0) aria-current=indice === 0 ? "step" : undefined aria-label=`Paso ${indice + 1}: ${paso}` class="medical-step-indicator")
               span(data-step-circle class="medical-step-circle")
                 span(data-step-number)= indice + 1
-                svg(data-step-check hidden class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true")
-                  path(d="m5 12 4 4L19 6")
               span(class="medical-step-copy")
                 span(data-step-name class="medical-step-name")= paso
                 span(data-step-state class="medical-step-state")= indice === 0 ? "En progreso" : "Pendiente"
