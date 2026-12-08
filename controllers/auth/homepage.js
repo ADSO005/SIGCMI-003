@@ -2,7 +2,7 @@
 const mostrarHomepage = (req, res) => {
     res.cookie("visitaHomepage", "1", { httpOnly: true, sameSite: "lax" });
     res.clearCookie("entradaAuth");
-    res.render("homepage/homepage");
+    res.render("homepage/homepage", { passwordActualizada: req.query?.passwordActualizada === '1' });
 };
 
 export { mostrarHomepage };

@@ -29,6 +29,10 @@ const nombreCompleto = (persona) => [persona.nombres, persona.apellidos]
     .map((parte) => parte.trim())
     .join(" ");
 
+const sendProfileEmailCode = async (correo, codigo) => {
+    await transporter.sendMail({ to: correo, subject: 'Confirma tu nuevo correo - SIGCMI', text: `Tu código para confirmar el cambio de correo es ${codigo}. Vence en 5 minutos. Si no solicitaste el cambio, ignora este mensaje.` });
+};
+
 const sendDiagnosisNotificationEmail = async (usuario, idempotencyKey) => {
     const base = new URL(process.env.BACKEND_URL || 'http://localhost:3000');
     if (!['http:', 'https:'].includes(base.protocol)) throw new Error('BACKEND_URL no es una dirección web válida.');
@@ -396,5 +400,6 @@ export {
     sendRecoveryEmail,
     sendConfirmationEmail,
     sendCancellationCodeEmail,
-    sendAppointmentIdentityCodeEmail
+    sendAppointmentIdentityCodeEmail,
+    sendProfileEmailCode
 };

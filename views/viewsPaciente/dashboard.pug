@@ -1,9 +1,14 @@
 ﻿extends ./layout
 
+block styles
+  link(rel="stylesheet" href="/patient/css/appointmentSummary.css")
+
 block content
   - const listaCitas = Array.isArray(citas) ? citas : []
   - const citasPendientes = listaCitas.filter(cita => cita.estado === 'Pendiente').length
   - const citasConfirmadas = listaCitas.filter(cita => cita.estado === 'Confirmada').length
+  - const citasNoCompletadas = listaCitas.filter(cita => ['Cita no completada', 'Cerrada sin finalizar'].includes(cita.estado)).length
+  - const citasPorAtender = listaCitas.filter(cita => ['Pendiente', 'Confirmada', 'En Curso'].includes(cita.estado)).length
   - const citasCompletadas = listaCitas.filter(cita => cita.estado === 'Completada').length
   div.patient-dashboard.patient-home-dashboard(class="flex min-h-screen overflow-x-hidden bg-[#eff6ff] text-slate-900")
 
@@ -20,54 +25,28 @@ block content
 
       //- CONTENIDO DE LA PÁGINA
       main.patient-home-main.min-w-0
-        section.patient-home-metrics(aria-label="Resumen de mis citas")
-          article.patient-metric-card.patient-metric-today
-            div.patient-metric-heading
-              span.patient-metric-icon(aria-hidden="true")
-                i(data-lucide="calendar-check").w-6.h-6
-              h2 Mis citas
-              span.patient-metric-pill Resumen
-            p.patient-metric-value= listaCitas.length
-            p.patient-metric-description Citas registradas en tu agenda
-            div.patient-metric-progress(role="progressbar" aria-label="Proporción de citas completadas" aria-valuemin="0" aria-valuemax=listaCitas.length aria-valuenow=citasCompletadas)
-              span(style=`width: ${listaCitas.length ? Math.round(citasCompletadas / listaCitas.length * 100) : 0}%`)
-            div.patient-metric-split
-              div
-                i(data-lucide="circle-check").w-5.h-5
-                strong= citasCompletadas
-                span Completadas
-              div
-                i(data-lucide="clock-3").w-5.h-5
-                strong= citasPendientes + citasConfirmadas
-                span Por atender
-
-          article.patient-metric-card.patient-metric-pending
-            div.patient-metric-heading
-              span.patient-metric-icon(aria-hidden="true")
-                i(data-lucide="clock-3").w-6.h-6
-              h2 Pendientes
-            p.patient-metric-value= citasPendientes
-            p.patient-metric-description Citas que esperan confirmación
-
-          article.patient-metric-card.patient-metric-confirmed
-            div.patient-metric-heading
-              span.patient-metric-icon(aria-hidden="true")
-                i(data-lucide="calendar-days").w-6.h-6
-              h2 Confirmadas
-            p.patient-metric-value= citasConfirmadas
-            p.patient-metric-description Citas agendadas con tu médico
-
-          article.patient-metric-card.patient-metric-next
-            div.patient-metric-heading
-              span.patient-metric-icon(aria-hidden="true")
-                i(data-lucide="timer").w-6.h-6
+        section.patient-appointment-summary(aria-label="Resumen de mis citas")
+          article.patient-upcoming-card
+            .patient-summary-title
+              i(data-lucide="calendar-clock" aria-hidden="true")
               h2 Próxima cita
             if proximaCita
-              p.patient-metric-value.patient-metric-next-value= proximaCita.hora
-              p.patient-metric-description= `${proximaCita.fecha} · ${proximaCita.doctor}`
+              p.patient-upcoming-date= proximaCita.fecha
+              p.patient-upcoming-time= proximaCita.hora
+              p.patient-upcoming-doctor= proximaCita.doctor
+              p.patient-upcoming-specialty= proximaCita.consultorio
             else
-              p.patient-metric-value.patient-metric-next-value —
-              p.patient-metric-description No tienes citas próximas
+              p.patient-upcoming-date No tienes citas próximas
+              p.patient-upcoming-specialty Solicita una cita y consulta aquí los detalles de tu atención.
+
+          .patient-summary-counts
+            each resumen in [{ titulo: 'Por atender', cantidad: citasPorAtender, icono: 'clock-3', clase: 'pending', descripcion: 'Citas pendientes, confirmadas o en curso' }, { titulo: 'Completadas', cantidad: citasCompletadas, icono: 'circle-check', clase: 'completed', descripcion: 'Consultas finalizadas' }, { titulo: 'No completadas', cantidad: citasNoCompletadas, icono: 'calendar-x', clase: 'incomplete', descripcion: 'Citas pasadas sin finalizar' }]
+              article.patient-summary-count(class=`patient-summary-${resumen.clase}`)
+                .patient-summary-title
+                  i(data-lucide=resumen.icono aria-hidden="true")
+                  h2= resumen.titulo
+                p.patient-summary-number= resumen.cantidad
+                p.patient-summary-description= resumen.descripcion
 
         section.patient-home-content
           //- AGENDA PRINCIPAL
@@ -80,10 +59,16 @@ block content
                 i(data-lucide="refresh-cw").w-4.h-4
                 | Actualizar citas
 
+            p.patient-history-total= `${listaCitas.length} ${listaCitas.length === 1 ? 'cita en tu historial' : 'citas en tu historial'}`
+            .patient-history-filters(role="group" aria-label="Filtrar mis citas")
+              each filtro in [{ valor: 'todas', texto: 'Todas' }, { valor: 'proximas', texto: 'Próximas' }, { valor: 'completadas', texto: 'Completadas' }, { valor: 'no-completadas', texto: 'No completadas' }, { valor: 'canceladas', texto: 'Canceladas' }]
+                button(type="button" data-appointment-filter=filtro.valor aria-pressed=filtro.valor === 'todas' ? 'true' : 'false')= filtro.texto
+            p.patient-filter-empty(hidden role="status") No tienes citas en esta categoría.
             .space-y-4
               if listaCitas.length
                 each cita in listaCitas
-                  .appointment.patient-appointment-card(class="min-w-0 rounded-2xl border border-[#E2E8F0] bg-[#F8FFFF] p-4 flex flex-col items-start gap-4 shadow-sm transition sm:flex-row sm:justify-between sm:p-5 bg-opacity-40 hover:shadow-md")
+                  - const categoria = ['Pendiente', 'Confirmada', 'En Curso'].includes(cita.estado) ? 'proximas' : cita.estado === 'Completada' ? 'completadas' : ['Cita no completada', 'Cerrada sin finalizar'].includes(cita.estado) ? 'no-completadas' : cita.estado === 'Cancelada' ? 'canceladas' : 'otras'
+                  .appointment.patient-appointment-card(data-appointment-category=categoria class="min-w-0 rounded-2xl border border-[#E2E8F0] bg-[#F8FFFF] p-4 flex flex-col items-start gap-4 shadow-sm transition sm:flex-row sm:justify-between sm:p-5 bg-opacity-40 hover:shadow-md")
                     .flex.gap-4
                       div(class="h-12 w-12 shrink-0 rounded-xl bg-[#EAF0FF] flex items-center justify-center text-[#335CD8]")
                         i(data-lucide="calendar").w-6.h-6
@@ -99,6 +84,8 @@ block content
                         span.px-4.py-1.text-xs.font-medium.bg-yellow-200.text-yellow-800.rounded-full Pendiente
                       else if cita.estado === 'Completada'
                         span.px-4.py-1.text-xs.font-medium.bg-gray-200.text-gray-700.rounded-full Completada
+                      else if cita.estado === 'Cita no completada'
+                        span.px-4.py-1.text-xs.font-medium.bg-red-100.text-red-800.rounded-full Cita no completada
                       else
                         span.px-4.py-1.text-xs.font-medium.bg-gray-200.text-gray-700.rounded-full= cita.estado || 'Estado no disponible'
 
@@ -131,21 +118,6 @@ block content
               a(href="https://wa.me/+573132369317" target="_blank" rel="noopener noreferrer")
                 span Agendar por WhatsApp
                 i(data-lucide="arrow-right").w-5.h-5
-
-            div.patient-next-appointment
-              .patient-next-heading
-                i(data-lucide="clock-3").w-5.h-5
-                h2 Próxima cita
-              if proximaCita
-                div.patient-next-detail
-                  p.font-semibold.text-sm= proximaCita.fecha
-                  p.text-xs.mt-1 Hora: #{proximaCita.hora}
-                  p.text-xs.mt-1= proximaCita.doctor
-                  p.text-xs= proximaCita.consultorio
-              else
-                div.patient-next-detail
-                  p.text-sm.font-semibold No tienes más citas programadas.
-                  p.text-xs.mt-1 Tu agenda está libre por el momento.
 
             div.patient-support-card
               p.patient-support-intro Nuestro equipo está disponible para asistirte
@@ -363,3 +335,5 @@ block content
           ) Reprogramar
 
   include ./includes/modalCodigoCita
+
+  script(src="/patient/js/appointmentSummary.js" defer)

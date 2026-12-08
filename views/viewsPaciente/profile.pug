@@ -1,167 +1,177 @@
 extends ./layout
 
+block styles
+  link(rel="stylesheet" href="/patient/css/profile.css")
+
 block content
-  div(class="min-h-screen bg-blue-50 pb-12")
-    // Bar de navegación superior (Encabezado azul)
-    header(class="bg-indigo-700 text-white px-6 py-4 flex items-center justify-between shadow-md")
-      a(href="/paciente/dashboard" class="flex items-center gap-2 text-lg font-medium hover:opacity-90")
-        span ←
-        span Mi Perfil
+  .patient-profile-shell
+    include ./includes/sidebar
+    .patient-profile-content
+      div.patient-profile-page(class="min-h-screen pb-12")
+        // Bar de navegación superior (Encabezado azul)
+        header.patient-profile-header(class="bg-indigo-700 text-white px-6 py-4 flex items-center justify-between shadow-md")
+          .patient-profile-heading
+            a(href="/paciente/dashboard" class="flex items-center gap-2 text-lg font-medium hover:opacity-90")
+              i(data-lucide="arrow-left" class="h-5 w-5 shrink-0" aria-hidden="true")
+              span Mi Perfil
+            p.patient-profile-subtitle Gestiona tu información personal, médica y de contacto
 
-      a(href="/paciente/perfil/editar" class="text-sm font-semibold bg-indigo-800 hover:bg-indigo-900 px-4 py-2 rounded-lg transition")
-        | Editar Perfil
+          a(href="/paciente/perfil/editar" class="text-sm font-semibold bg-indigo-800 hover:bg-indigo-900 px-4 py-2 rounded-lg transition")
+            | Editar Perfil
 
-    // Contenedor principal
-    main(class="max-w-6xl mx-auto mt-8 px-4 grid grid-cols-1 md:grid-cols-2 gap-6")
+        // Contenedor principal
+        main.patient-profile-grid(class="max-w-6xl mx-auto mt-8 px-4 grid grid-cols-1 md:grid-cols-2 gap-6")
 
-      // ==========================================
-      // COLUMNA IZQUIERDA
-      // ==========================================
-      div(class="flex flex-col gap-6")
+          // ==========================================
+          // COLUMNA IZQUIERDA
+          // ==========================================
+          div.patient-profile-column(class="flex flex-col gap-6")
 
-        // Tarjeta de Avatar y Nombre
-        div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 text-center flex flex-col items-center")
-          div(class="w-24 h-24 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl font-bold mb-4")
-            | 👤
-          h1(class="text-xl font-bold text-slate-800")
-            | #{paciente.nombre || (paciente.nombres + ' ' + paciente.apellidos)}
+            // Tarjeta de Avatar y Nombre
+            section.patient-profile-identity(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+              div(class="w-24 h-24 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl font-bold mb-4")
+                i(data-lucide="user-round" class="h-12 w-12" aria-hidden="true")
+              div.patient-profile-name
+                h1(class="text-xl font-bold text-slate-800")
+                  | #{paciente.nombre || (paciente.nombres + ' ' + paciente.apellidos)}
+                span.patient-profile-role Paciente
 
-        // Tarjeta: Información Personal y Cambiar Contraseña
-        div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+            // Tarjeta: Información Personal y Cambiar Contraseña
+            section.patient-profile-card(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
 
-          // Subtítulo
-          div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
-            span 👤
-            span Información Personal
+              // Subtítulo
+              div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
+                i(data-lucide="user-round" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Información Personal
 
-          // Campos de datos de lectura
-          div(class="space-y-3")
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 👤
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Nombres
-                p(class="font-semibold text-slate-800") #{paciente.nombres || 'No registrado'}
+              // Campos de datos de lectura
+              div.patient-profile-fields(class="space-y-3")
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Nombres
+                    p(class="font-semibold text-slate-800") #{paciente.nombres || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 👤
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Apellidos
-                p(class="font-semibold text-slate-800") #{paciente.apellidos || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Apellidos
+                    p(class="font-semibold text-slate-800") #{paciente.apellidos || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") ✉
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Correo Electrónico
-                p(class="font-semibold text-slate-800") #{paciente.correo || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="mail" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Correo Electrónico
+                    p(class="font-semibold text-slate-800") #{paciente.correo || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 📞
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Teléfono
-                p(class="font-semibold text-slate-800") #{paciente.telefono || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="phone" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Teléfono
+                    p(class="font-semibold text-slate-800") #{paciente.telefono || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 📅
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Fecha de Nacimiento
-                p(class="font-semibold text-slate-800") #{paciente.fechaNacimiento || 'No registrada'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="calendar-days" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Fecha de Nacimiento
+                    p(class="font-semibold text-slate-800") #{paciente.fechaNacimiento || 'No registrada'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 💳
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Tipo de Documento
-                p(class="font-semibold text-slate-800") #{paciente.tipoDocumento || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="id-card" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Tipo de Documento
+                    p(class="font-semibold text-slate-800") #{paciente.tipoDocumento || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 💳
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Número de Documento
-                p(class="font-semibold text-slate-800") #{paciente.numeroDocumento || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="id-card" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Número de Documento
+                    p(class="font-semibold text-slate-800") #{paciente.numeroDocumento || 'No registrado'}
 
-      // ==========================================
-      // COLUMNA DERECHA
-      // ==========================================
-      div(class="flex flex-col gap-6")
+          // ==========================================
+          // COLUMNA DERECHA
+          // ==========================================
+          div.patient-profile-column(class="flex flex-col gap-6")
 
-        // Tarjeta: Información Médica
-        div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-          div(class="flex items-center gap-2 mb-4 text-red-500 font-semibold text-sm")
-            span ❤️
-            span Información Médica
+            // Tarjeta: Información Médica
+            section.patient-profile-card.patient-profile-medical(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+              div(class="flex items-center gap-2 mb-4 text-red-500 font-semibold text-sm")
+                i(data-lucide="heart-pulse" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Información Médica
 
-          div(class="space-y-3")
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 🩺
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Tipo de Sangre
-                p(class="font-semibold text-slate-800") #{paciente.tipoSangre || 'No registrado'}
+              div.patient-profile-fields(class="space-y-3")
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="droplet" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Tipo de Sangre
+                    p(class="font-semibold text-slate-800") #{paciente.tipoSangre || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 🩺
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Alergias
-                p(class="font-semibold text-slate-800") #{paciente.alergias || 'Ninguna'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="shield-alert" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Alergias
+                    p(class="font-semibold text-slate-800") #{paciente.alergias || 'Ninguna'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 📋
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Condiciones Médicas
-                p(class="font-semibold text-slate-800") #{paciente.condicionesMedicas || 'Ninguna'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="clipboard-list" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Condiciones Médicas
+                    p(class="font-semibold text-slate-800") #{paciente.condicionesMedicas || 'Ninguna'}
 
-        // Tarjeta: Dirección de Residencia
-        div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-          div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
-            span 🏠
-            span Dirección de Residencia
+            // Tarjeta: Dirección de Residencia
+            section.patient-profile-card.patient-profile-address(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+              div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
+                i(data-lucide="house" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Dirección de Residencia
 
-          div(class="space-y-3")
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Dirección de Residencia
-                p(class="font-semibold text-slate-800") #{paciente.direccion || 'No registrada'}
+              div.patient-profile-fields(class="space-y-3")
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Dirección de Residencia
+                    p(class="font-semibold text-slate-800") #{paciente.direccion || 'No registrada'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Departamento
-                p(class="font-semibold text-slate-800") #{paciente.departamento || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Departamento
+                    p(class="font-semibold text-slate-800") #{paciente.departamento || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Ciudad/Municipio
-                p(class="font-semibold text-slate-800") #{paciente.ciudad || 'No registrada'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Ciudad/Municipio
+                    p(class="font-semibold text-slate-800") #{paciente.ciudad || 'No registrada'}
 
-        // Tarjeta: Contacto de Emergencia
-        div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-          div(class="flex items-center gap-2 mb-4 text-amber-500 font-semibold text-sm")
-            span 📞
-            span Contacto de Emergencia
+            // Tarjeta: Contacto de Emergencia
+            section.patient-profile-card.patient-profile-emergency(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+              div(class="flex items-center gap-2 mb-4 text-amber-500 font-semibold text-sm")
+                i(data-lucide="phone" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Contacto de Emergencia
 
-          div(class="space-y-3")
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 👤
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Nombres
-                p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.nombres) || 'No registrado'}
+              div.patient-profile-fields(class="space-y-3")
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Nombres
+                    p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.nombres) || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 👤
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Apellidos
-                p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.apellidos) || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Apellidos
+                    p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.apellidos) || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") 📞
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Teléfono
-                p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.telefono) || 'No registrado'}
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="phone" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Teléfono
+                    p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.telefono) || 'No registrado'}
 
-            div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-              span(class="text-indigo-500") ✉
-              div(class="text-xs")
-                p(class="text-slate-500 font-medium") Correo Electrónico
-                p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.correo) || 'No registrado'}
-        // Tarjeta: Seguridad y Privacidad
-        div(class="bg-blue-200 rounded-2xl p-5 text-indigo-950 border border-blue-300")
-          h3(class="text-xs font-bold mb-1") Seguridad y Privacidad
-          p(class="text-xs text-indigo-900 leading-relaxed")
-            | Tu información está protegida con los más altos estándares de seguridad. Cualquier modificación requiere confirmación de contraseña para garantizar que solo tú puedas realizar cambios.
+                div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                  i(data-lucide="mail" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                  div(class="text-xs")
+                    p(class="text-slate-500 font-medium") Correo Electrónico
+                    p(class="font-semibold text-slate-800") #{(paciente.contactoEmergencia && paciente.contactoEmergencia.correo) || 'No registrado'}
+            // Tarjeta: Seguridad y Privacidad
+            section.patient-profile-security(class="bg-blue-200 rounded-2xl p-5 text-indigo-950 border border-blue-300")
+              h3(class="text-xs font-bold mb-1") Seguridad y Privacidad
+              p(class="text-xs text-indigo-900 leading-relaxed")
+                | Tu información está protegida con los más altos estándares de seguridad. Cualquier modificación requiere confirmación de contraseña para garantizar que solo tú puedas realizar cambios.
