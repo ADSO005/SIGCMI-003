@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { sessionIsActive } from "../services/auth/sessionService.js";
 
 const crearAuth = redirigirSinSesion => async (req, res, next) => {
-    const token = req.cookies.cookieLogin;
+    const token = req.cookies?.cookieLogin;
     if (!token) return redirigirSinSesion(req, res);
 
     try {
@@ -13,7 +13,6 @@ const crearAuth = redirigirSinSesion => async (req, res, next) => {
             || !await sessionIsActive(usuario, decoded)) {
             return redirigirSinSesion(req, res);
         }
-
         req.usuario = usuario;
         return next();
     } catch {
@@ -23,7 +22,7 @@ const crearAuth = redirigirSinSesion => async (req, res, next) => {
 
 const auth = crearAuth((_req, res) => res.redirect("/"));
 
-// La página 404 usa la misma validación, pero envía sesiones inválidas al acceso.
+// La página 404 permite volver al formulario de acceso.
 export const authConLogin = crearAuth((_req, res) => {
     res.cookie("visitaHomepage", "1", { httpOnly: true, sameSite: "lax" });
     return res.redirect("/auth/entrada/login");

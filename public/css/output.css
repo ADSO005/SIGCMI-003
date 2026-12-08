@@ -514,8 +514,14 @@
   .-mx-8 {
     margin-inline: calc(var(--spacing) * -8);
   }
+  .mx-4 {
+    margin-inline: calc(var(--spacing) * 4);
+  }
   .mx-auto {
     margin-inline: auto;
+  }
+  .my-3 {
+    margin-block: calc(var(--spacing) * 3);
   }
   .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
@@ -2508,6 +2514,9 @@
   .accent-\[\#2D5FB9\] {
     accent-color: #2D5FB9;
   }
+  .accent-\[\#335CD8\] {
+    accent-color: #335CD8;
+  }
   .opacity-0 {
     opacity: 0%;
   }
@@ -3142,6 +3151,9 @@
     .sm\:row-start-1 {
       grid-row-start: 1;
     }
+    .sm\:mx-5 {
+      margin-inline: calc(var(--spacing) * 5);
+    }
     .sm\:h-9 {
       height: calc(var(--spacing) * 9);
     }
@@ -3208,6 +3220,9 @@
     .sm\:gap-x-3 {
       column-gap: calc(var(--spacing) * 3);
     }
+    .sm\:p-4 {
+      padding: calc(var(--spacing) * 4);
+    }
     .sm\:p-5 {
       padding: calc(var(--spacing) * 5);
     }
@@ -3219,6 +3234,9 @@
     }
     .sm\:px-3 {
       padding-inline: calc(var(--spacing) * 3);
+    }
+    .sm\:px-5 {
+      padding-inline: calc(var(--spacing) * 5);
     }
     .sm\:px-6 {
       padding-inline: calc(var(--spacing) * 6);
@@ -5089,6 +5107,167 @@
     .dash-lines {
       grid-template-columns: 1fr;
     }
+  }
+}
+.portal-medico #modalAtencion .medical-consultation-steps {
+  position: relative;
+  padding: 2px 0;
+}
+.portal-medico #modalAtencion .medical-step-track {
+  position: absolute;
+  top: 27px;
+  left: 12%;
+  right: 12%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+.portal-medico #modalAtencion .medical-step-progress {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #2d5fb9;
+  transition: width .38s cubic-bezier(.2,.75,.25,1);
+}
+.portal-medico #modalAtencion .medical-step-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.portal-medico #modalAtencion .medical-step-indicator {
+  width: 100%;
+  min-width: 0;
+  min-height: 94px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 9px 7px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #64748b;
+  background: transparent;
+  text-align: center;
+  font: inherit;
+  transition: transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease;
+}
+.portal-medico #modalAtencion .medical-step-indicator:not(:disabled):hover {
+  transform: translateY(-2px);
+  background: #f8fafc;
+}
+.portal-medico #modalAtencion .medical-step-indicator:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 2px;
+}
+.portal-medico #modalAtencion .medical-step-indicator:disabled:not(.is-current):not(.is-completed) {
+  opacity: .78;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-current {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+  box-shadow: 0 5px 14px #1d4ed81c;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-completed {
+  color: #047857;
+  background: #f0fdf4;
+}
+.portal-medico #modalAtencion .medical-step-circle {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  color: #64748b;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-current .medical-step-circle {
+  transform: scale(1.08);
+  border-color: #2d5fb9;
+  color: #fff;
+  background: #2d5fb9;
+  box-shadow: 0 0 0 5px #dbeafe;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-completed .medical-step-circle {
+  border-color: #059669;
+  color: #fff;
+  background: #059669;
+}
+.portal-medico #modalAtencion .medical-step-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.portal-medico #modalAtencion .medical-step-name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.portal-medico #modalAtencion .medical-step-state {
+  font-size: 10px;
+  line-height: 1.2;
+  color: #64748b;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-current .medical-step-state {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+.portal-medico #modalAtencion .medical-step-indicator.is-completed .medical-step-state {
+  color: #047857;
+}
+@media (max-width:640px) {
+  .portal-medico #modalAtencion .medical-step-track {
+    display: none;
+  }
+  .portal-medico #modalAtencion .medical-step-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+  }
+  .portal-medico #modalAtencion .medical-step-indicator {
+    min-height: 74px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 8px;
+    border-color: #e2e8f0;
+    text-align: left;
+  }
+  .portal-medico #modalAtencion .medical-step-indicator.is-current {
+    border-color: #93c5fd;
+  }
+  .portal-medico #modalAtencion .medical-step-circle {
+    width: 32px;
+    height: 32px;
+  }
+  .portal-medico #modalAtencion .medical-step-copy {
+    align-items: flex-start;
+  }
+  .portal-medico #modalAtencion .medical-step-name {
+    font-size: 11px;
+  }
+  .portal-medico #modalAtencion .medical-step-state {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .portal-medico #modalAtencion .medical-step-progress,.portal-medico #modalAtencion .medical-step-indicator,.portal-medico #modalAtencion .medical-step-circle {
+    transition: none;
   }
 }
 @property --tw-translate-x {

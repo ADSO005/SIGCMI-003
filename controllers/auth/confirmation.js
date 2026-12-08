@@ -30,6 +30,7 @@ const confirmRegister = async (req, res) => {
         tipo_documento: registration.tipo_documento,
         numero_documento: registration.numero_documento,
         password: registration.password,
+        terminos_condiciones: registration.terminos_condiciones,
         confirmado: true,
         estado: true
       }, { transaction });
