@@ -6,34 +6,34 @@ html(lang="es")
     meta(name="theme-color" content="#f3f8fd")
     meta(name="description" content="No tienes permisos para acceder a esta página.")
     title= titulo
-    link(rel="stylesheet" href="/shared/css/error-pages.css")
-  body.error-page
-    svg.error-waves(aria-hidden="true" viewBox="0 0 1600 950" preserveAspectRatio="none" focusable="false")
+    link(rel="stylesheet" href="/css/output.css")
+  body(class="relative isolate flex min-h-screen min-h-svh flex-col items-center overflow-x-hidden bg-gradient-to-br from-[#f8fbff] via-[#edf6ff] to-[#f6faff] px-[clamp(1rem,4vw,3.5rem)] py-[clamp(1.25rem,3.4vw,3rem)] font-[Segoe_UI,Arial,sans-serif] text-[#073b8c] antialiased max-[640px]:px-4 max-[640px]:pt-5 max-[640px]:pb-8 max-[640px]:justify-start max-[640px]:overflow-y-auto [@media(max-height:800px)]:py-3")
+    svg(class="pointer-events-none absolute inset-0 z-0 h-full w-full" aria-hidden="true" viewBox="0 0 1600 950" preserveAspectRatio="none" focusable="false")
       path(d="M0 0h850C644 56 475 150 304 213 190 255 82 287 0 365Z" fill="#dceeff")
       path(d="M0 0h640C463 81 321 168 187 233 117 267 52 303 0 335Z" fill="#c5e4ff" opacity="0.82")
       path(d="M1600 950H722c216-57 382-151 548-213 116-43 234-73 330-148Z" fill="#dceeff")
       path(d="M1600 950H963c183-75 326-160 460-226 67-33 126-63 177-98Z" fill="#c5e4ff" opacity="0.82")
-    header.error-brand(aria-label="SIGCMI, Sistema Integral de Gestión de Citas Médicas")
-      span.error-brand__symbol(aria-hidden="true")
-        img(src="/patient/img/logo-homepage.png" alt="")
-      span.error-brand__name SIGCMI
-      span.error-brand__divider(aria-hidden="true")
-      span.error-brand__description Sistema Integral de Gestión #[br] de Citas Médicas
-    main.error-content(aria-labelledby="error-title")
-      img.error-illustration(
+    header(class="relative z-10 flex min-h-[4.75rem] shrink-0 items-center justify-center gap-3 text-[#073b8c] max-[640px]:min-h-[3.75rem] max-[640px]:gap-[0.45rem] [@media(max-height:800px)]:min-h-14" aria-label="SIGCMI, Sistema Integral de Gestión de Citas Médicas")
+      span(class="relative block h-[3.25rem] w-[3.25rem] shrink-0 overflow-hidden max-[640px]:h-[2.55rem] max-[640px]:w-[2.55rem]" aria-hidden="true")
+        img(class="absolute left-1/2 top-[calc(50%_+_1rem)] h-36 w-36 max-w-none -translate-x-1/2 -translate-y-1/2 max-[640px]:top-[calc(50%_+_0.8rem)] max-[640px]:h-[7.1rem] max-[640px]:w-[7.1rem]" src="/patient/img/logo-homepage.png" alt="")
+      span(class="text-[clamp(1.8rem,3vw,2.55rem)] font-[750] tracking-[-0.045em] max-[640px]:text-[clamp(1.45rem,7vw,2rem)]") SIGCMI
+      span(class="mr-[0.15rem] ml-[0.25rem] h-12 w-px bg-[#6e86ac] max-[640px]:mx-[0.1rem] max-[640px]:h-9" aria-hidden="true")
+      span(class="text-[clamp(0.9rem,1.7vw,1.15rem)] leading-[1.25] text-[#42577d] max-[640px]:max-w-[9rem] max-[640px]:text-[clamp(0.65rem,2.7vw,0.85rem)] max-[360px]:max-w-[7.5rem]") Sistema Integral de Gestión #[br] de Citas Médicas
+    main(class="relative z-10 flex w-full max-w-[75rem] flex-1 flex-col items-center justify-center px-0 pt-2 pb-5 text-center max-[640px]:flex-[1_0_auto] max-[640px]:px-4 max-[640px]:pt-5 max-[640px]:pb-8 max-[640px]:justify-start max-[640px]:pt-[1.4rem] [@media(max-height:800px)]:justify-center [@media(max-height:800px)]:pt-1 [@media(max-height:800px)]:pb-2" aria-labelledby="error-title")
+      img(class="block h-auto w-[min(39vw,31rem)] max-h-[33vh] object-contain max-[640px]:w-[min(76vw,23rem)] max-[640px]:max-h-[26vh] [@media(max-height:800px)]:max-h-[30vh]"
         src="/shared/img/medical-403.png"
         alt="Ilustración de una ventana protegida, un candado y una identificación con acceso restringido"
         width="1536"
         height="1024"
       )
-      p.error-code(aria-hidden="true") 403
-      h1#error-title.error-title
-        span.error-title__line(aria-hidden="true")
+      p(class="-mt-[0.1rem] text-[clamp(6rem,12vw,10rem)] font-extrabold leading-[0.88] tracking-[-0.075em] text-[#073b8c] max-[640px]:mt-[0.2rem] max-[640px]:text-[clamp(5.8rem,27vw,8rem)] [@media(max-height:800px)]:mt-0 [@media(max-height:800px)]:text-[clamp(5.8rem,11vh,7rem)]" aria-hidden="true") 403
+      h1#error-title(class="mt-[0.95rem] flex items-center justify-center gap-[clamp(0.8rem,2.3vw,2.25rem)] text-[clamp(1.75rem,4.1vw,3.25rem)] font-[750] leading-[1.12] tracking-[-0.04em] text-[#073b8c] max-[640px]:mt-3 max-[640px]:gap-[0.6rem] max-[640px]:text-[clamp(1.45rem,6.6vw,2.3rem)] max-[360px]:gap-[0.4rem] max-[360px]:text-[1.35rem] [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:gap-3 [@media(max-height:800px)]:text-[clamp(1.75rem,5vh,2.5rem)]")
+        span(class="h-[0.2rem] w-[clamp(2.5rem,6vw,6rem)] shrink-0 rounded-full bg-[#00aee8] max-[640px]:h-[0.16rem] max-[640px]:w-[clamp(1.4rem,8vw,3rem)] max-[360px]:w-[1.1rem]" aria-hidden="true")
         | Acceso denegado
-        span.error-title__line(aria-hidden="true")
-      p.error-description No tienes permisos para acceder a esta página.
-      a.error-home(href="/error/inicio")
-        svg(aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false")
+        span(class="h-[0.2rem] w-[clamp(2.5rem,6vw,6rem)] shrink-0 rounded-full bg-[#00aee8] max-[640px]:h-[0.16rem] max-[640px]:w-[clamp(1.4rem,8vw,3rem)] max-[360px]:w-[1.1rem]" aria-hidden="true")
+      p(class="mt-[1.1rem] text-[clamp(1rem,2.2vw,1.45rem)] leading-[1.5] text-[#42577d] max-[640px]:mt-[0.85rem] max-[640px]:max-w-[34rem] max-[640px]:text-base [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:text-[1.1rem] [@media(max-height:800px)]:leading-[1.45]") No tienes permisos para acceder a esta página.
+      a(class="mt-8 inline-flex min-h-[4.4rem] items-center justify-center gap-4 rounded-3xl border border-white/50 bg-gradient-to-r from-[#06459f] to-[#073b8c] px-8 py-[0.9rem] text-[clamp(1.05rem,2.2vw,1.45rem)] font-bold text-white no-underline shadow-lg shadow-[#073b8c]/20 transition-[transform,box-shadow,background] duration-150 ease-in-out hover:-translate-y-0.5 hover:from-[#075bc7] hover:to-[#073b8c] hover:shadow-xl hover:shadow-[#073b8c]/25 focus-visible:outline-[3px] focus-visible:outline-[#00aee8] focus-visible:outline-offset-4 max-[640px]:mt-6 max-[640px]:min-h-[3.8rem] max-[640px]:gap-3 max-[640px]:rounded-[1.2rem] max-[640px]:px-[1.4rem] max-[640px]:py-3 max-[640px]:text-[1.1rem] [@media(max-height:800px)]:mt-6 [@media(max-height:800px)]:min-h-16 [@media(max-height:800px)]:gap-4 [@media(max-height:800px)]:rounded-2xl [@media(max-height:800px)]:px-8 [@media(max-height:800px)]:py-2 [@media(max-height:800px)]:text-[1.1rem]" href="/error/inicio")
+        svg(class="h-8 w-8 shrink-0 max-[640px]:h-[1.7rem] max-[640px]:w-[1.7rem] [@media(max-height:800px)]:h-8 [@media(max-height:800px)]:w-8" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false")
           path(d="m3 10 9-7 9 7")
           path(d="M5 9v12h14V9M9 21v-7h6v7")
         | Volver al inicio
