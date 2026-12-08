@@ -1,8 +1,5 @@
 ﻿extends ./layout
 
-block styles
-  link(rel="stylesheet" href="/patient/css/appointmentSummary.css")
-
 block content
   - const listaCitas = Array.isArray(citas) ? citas : []
   - const citasPendientes = listaCitas.filter(cita => cita.estado === 'Pendiente').length
