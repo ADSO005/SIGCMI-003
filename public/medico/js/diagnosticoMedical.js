@@ -111,14 +111,11 @@
     pasoSiguiente.disabled = ocupada;
     pasoSiguiente.hidden = pasoActual === panelesPaso.length - 1;
     finalizar.hidden = pasoActual !== panelesPaso.length - 1;
-    const progreso = elemento("progresoPasosAtencion");
-    if (progreso) progreso.style.width = `${pasoActual / (panelesPaso.length - 1) * 100}%`;
 
     indicadoresPaso.forEach((indicador, indice) => {
       const actual = indice === pasoActual;
       const completado = pasosCompletados.has(indice);
       const numero = indicador.querySelector("[data-step-number]");
-      const check = indicador.querySelector("[data-step-check]");
       const estado = indicador.querySelector("[data-step-state]");
 
       if (actual) indicador.setAttribute("aria-current", "step");
@@ -129,8 +126,7 @@
       indicador.classList.toggle("is-completed", completado);
       indicador.classList.toggle("is-pending", !actual && !completado);
       estado.textContent = actual ? "En progreso" : completado ? "Completado" : "Pendiente";
-      numero.hidden = completado;
-      check.hidden = !completado;
+      numero.hidden = false;
     });
   }
   function renderizarResumen() {

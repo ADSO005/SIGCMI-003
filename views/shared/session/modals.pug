@@ -1,28 +1,28 @@
-dialog#sessionInactivityDialog.session-dialog(
+dialog#sessionInactivityDialog(class="w-[min(460px,calc(100vw-2rem))] max-w-[460px] max-h-[calc(100dvh-2rem)] m-auto overflow-auto border-0 rounded-2xl bg-transparent p-0 text-slate-800 backdrop:bg-slate-900/60 backdrop:backdrop-blur-[2px]"
   aria-labelledby="sessionInactivityTitle"
   aria-describedby="sessionInactivityDescription"
 )
-  section.session-dialog__panel
-    h2#sessionInactivityTitle.session-dialog__title ¿Sigues ahí?
-    p#sessionInactivityDescription.session-dialog__text
+  section(class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_20px_45px_rgb(15_23_42_/_22%)]")
+    h2#sessionInactivityTitle(class="m-0 text-xl font-bold leading-6 text-slate-800") ¿Sigues ahí?
+    p#sessionInactivityDescription(class="mt-3 mb-0 text-[0.95rem] leading-[1.6] text-slate-600")
       | Tu sesión se cerrará automáticamente en
       = ' '
-      strong(data-session-countdown aria-live="polite") 60
+      strong(class="text-red-700 tabular-nums" data-session-countdown aria-live="polite") 60
       = ' '
       | segundos.
-    .session-dialog__actions
-      button#continueSessionButton.session-button.session-button--primary(type="button" data-session-continue) Continuar sesión
-      button#exitSessionButton.session-button.session-button--secondary(type="button" data-session-exit) Salir
+    div(class="mt-6 flex justify-end gap-3 max-[480px]:flex-col-reverse")
+      button#continueSessionButton(class="min-h-11 cursor-pointer rounded-[0.625rem] border border-transparent bg-[#335cd8] px-4 py-2.5 [font:inherit] text-[0.9rem] font-semibold text-white transition-[background-color,border-color,opacity] duration-150 ease-in hover:bg-[#263f9d] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#00bc8d] disabled:cursor-wait disabled:opacity-65 max-[480px]:w-full" type="button" data-session-continue) Continuar sesión
+      button#exitSessionButton(class="min-h-11 cursor-pointer rounded-[0.625rem] border border-slate-300 bg-white px-4 py-2.5 [font:inherit] text-[0.9rem] font-semibold text-slate-700 transition-[background-color,border-color,opacity] duration-150 ease-in hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#00bc8d] disabled:cursor-wait disabled:opacity-65 max-[480px]:w-full" type="button" data-session-exit) Salir
 
-dialog#sessionLogoutDialog.session-dialog(
+dialog#sessionLogoutDialog(class="w-[min(460px,calc(100vw-2rem))] max-w-[460px] max-h-[calc(100dvh-2rem)] m-auto overflow-auto border-0 rounded-2xl bg-transparent p-0 text-slate-800 backdrop:bg-slate-900/60 backdrop:backdrop-blur-[2px]"
   aria-labelledby="sessionLogoutTitle"
   aria-describedby="sessionLogoutDescription"
 )
-  section.session-dialog__panel
-    h2#sessionLogoutTitle.session-dialog__title Confirmar cierre de sesión
-    p#sessionLogoutDescription.session-dialog__text ¿Seguro que deseas cerrar tu sesión?
-    form#sessionLogoutForm.session-dialog__actions(action="/auth/logout" method="POST")
-      button#cancelSessionLogout.session-button.session-button--secondary(type="button" data-session-cancel-logout) Cancelar
-      button#confirmSessionLogout.session-button.session-button--danger(type="submit") Sí, cerrar sesión
+  section(class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_20px_45px_rgb(15_23_42_/_22%)]")
+    h2#sessionLogoutTitle(class="m-0 text-xl font-bold leading-6 text-slate-800") Confirmar cierre de sesión
+    p#sessionLogoutDescription(class="mt-3 mb-0 text-[0.95rem] leading-[1.6] text-slate-600") ¿Seguro que deseas cerrar tu sesión?
+    form#sessionLogoutForm(class="mt-6 flex justify-end gap-3 max-[480px]:flex-col-reverse" action="/auth/logout" method="POST")
+      button#cancelSessionLogout(class="min-h-11 cursor-pointer rounded-[0.625rem] border border-slate-300 bg-white px-4 py-2.5 [font:inherit] text-[0.9rem] font-semibold text-slate-700 transition-[background-color,border-color,opacity] duration-150 ease-in hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#00bc8d] disabled:cursor-wait disabled:opacity-65 max-[480px]:w-full" type="button" data-session-cancel-logout) Cancelar
+      button#confirmSessionLogout(class="min-h-11 cursor-pointer rounded-[0.625rem] border border-transparent bg-red-600 px-4 py-2.5 [font:inherit] text-[0.9rem] font-semibold text-white transition-[background-color,border-color,opacity] duration-150 ease-in hover:bg-red-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#00bc8d] disabled:cursor-wait disabled:opacity-65 max-[480px]:w-full" type="submit") Sí, cerrar sesión
 
 script(src="/shared/js/sessionInactivity.js" defer)
