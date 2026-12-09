@@ -6005,7 +6005,7 @@ body.patient-sidebar-collapsed .patient-sidebar {
     pointer-events: none;
   }
 
-  body.patient-sidebar-open .patient-sidebar {
+  .patient-sidebar.open {
     transform: translateX(0);
   }
 
