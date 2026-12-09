@@ -27,7 +27,8 @@ const Token = db.define(
                 "RECUPERAR_PASSWORD",
                 "CONFIRMAR_CUENTA_ADMIN",
                 "SESION",
-                "CAMBIAR_PASSWORD"
+                "CAMBIAR_PASSWORD",
+                "VALIDAR_PASSWORD"
             ),
             allowNull: false,
         },

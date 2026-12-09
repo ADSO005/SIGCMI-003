@@ -7,6 +7,8 @@ html.homepage(lang="es")
     title SIGCMI | Tu salud, mejor conectada
     link(rel="stylesheet" href="/css/output.css")
   body
+    if passwordActualizada
+      p(role="status" style="padding: 12px; text-align: center; background: #e3f7ef; color: #124a38") Tu contraseña se actualizó. Inicia sesión nuevamente con la nueva contraseña.
     header
       .wrap.topbar
         a.brand(href="#inicio" aria-label="SIGCMI, inicio")
@@ -181,4 +183,4 @@ html.homepage(lang="es")
           option(value="es") Español
           option(value="en") English
         button#reset-accessibility(type="button") Restablecer ajustes
-    script(src="/js/homepage.js" defer)
+    script(src="/auth/js/homepage.js" defer)
