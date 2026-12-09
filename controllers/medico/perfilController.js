@@ -3,7 +3,6 @@ import { Op } from "sequelize";
 import Medico from "../../models/Medico.js";
 import Especialidad from "../../models/Especialidad.js";
 import Horario from "../../models/Horario.js";
-import Usuario from "../../models/Usuario.js";
 import { getPasswordPolicyError } from "../../helpers/passwordPolicy.js";
 
 const diasSemana = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"];
@@ -26,9 +25,9 @@ const buscarMedicoAutenticado = usuarioId => Medico.findOne({
 });
 
 const datosUsuario = (usuario, formulario = {}) => ({
-    nombres: formulario.nombres ?? usuario.nombres ?? "",
-    apellidos: formulario.apellidos ?? usuario.apellidos ?? "",
-    correo: formulario.correo ?? usuario.correo ?? "",
+    nombres: usuario.nombres ?? "",
+    apellidos: usuario.apellidos ?? "",
+    correo: usuario.correo ?? "",
     telefono: formulario.telefono ?? usuario.telefono ?? "",
     tipoDocumento: usuario.tipo_documento || "No registrado",
     numeroDocumento: usuario.numero_documento || "No registrado"
@@ -100,34 +99,15 @@ export const mostrarEdicionPerfilMedico = async (req, res) => {
 export const guardarPerfilMedico = async (req, res) => {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const formulario = {
-        nombres: typeof body.nombres === "string" ? body.nombres.trim() : "",
-        apellidos: typeof body.apellidos === "string" ? body.apellidos.trim() : "",
-        correo: typeof body.correo === "string" ? body.correo.trim().toLowerCase() : "",
         telefono: typeof body.telefono === "string" ? body.telefono.trim() : "",
         passwordActual: typeof body.passwordActual === "string" ? body.passwordActual : ""
     };
 
     try {
-        if (!formulario.nombres || formulario.nombres.length > 100
-            || !formulario.apellidos || formulario.apellidos.length > 100) {
+        if (!/^\d{10}$/.test(formulario.telefono)) {
             return await renderizarPerfil(req, res, {
                 status: 400, modoEdicion: true, formulario,
-                errorPerfil: "Nombres y apellidos son obligatorios y deben tener máximo 100 caracteres."
-            });
-        }
-
-        if (formulario.correo.length > 150
-            || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formulario.correo)) {
-            return await renderizarPerfil(req, res, {
-                status: 400, modoEdicion: true, formulario,
-                errorPerfil: "Escribe un correo electrónico válido de máximo 150 caracteres."
-            });
-        }
-
-        if (formulario.telefono.length > 20 || !/^\+?[0-9\s().-]*$/.test(formulario.telefono)) {
-            return await renderizarPerfil(req, res, {
-                status: 400, modoEdicion: true, formulario,
-                errorPerfil: "El teléfono puede tener máximo 20 caracteres y solo incluir números, espacios y signos comunes."
+                errorPerfil: "El teléfono debe contener exactamente 10 dígitos numéricos."
             });
         }
 
@@ -139,35 +119,13 @@ export const guardarPerfilMedico = async (req, res) => {
             });
         }
 
-        const correoExistente = await Usuario.findOne({
-            where: { correo: formulario.correo },
-            attributes: ["id_usuario"]
-        });
-        if (correoExistente && correoExistente.id_usuario !== req.usuario.id_usuario) {
-            return await renderizarPerfil(req, res, {
-                status: 409, modoEdicion: true, formulario,
-                errorPerfil: "Ese correo ya está registrado en otra cuenta."
-            });
-        }
-
-        await req.usuario.update({
-            nombres: formulario.nombres,
-            apellidos: formulario.apellidos,
-            correo: formulario.correo,
-            telefono: formulario.telefono || null
-        });
+        await req.usuario.update({ telefono: formulario.telefono || null });
 
         return await renderizarPerfil(req, res, {
             modoEdicion: false,
-            mensajeExito: "Los datos de tu perfil se actualizaron correctamente."
+            mensajeExito: "El teléfono se actualizó correctamente."
         });
     } catch (error) {
-        if (error.name === "SequelizeUniqueConstraintError") {
-            return await renderizarPerfil(req, res, {
-                status: 409, modoEdicion: true, formulario,
-                errorPerfil: "Ese correo ya está registrado en otra cuenta."
-            });
-        }
         console.error("Error al guardar el perfil médico:", error?.name || "Error desconocido");
         return res.status(500).send("No fue posible guardar los cambios del perfil.");
     }
