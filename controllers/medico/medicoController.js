@@ -343,8 +343,8 @@ const actualizarEstadoCita = async (req, res) => {
     }
     const incluyeMotivoCierre = Object.hasOwn(cuerpo, "motivo_cierre");
     if (incluyeMotivoCierre && (typeof cuerpo.motivo_cierre !== "string"
-        || !cuerpo.motivo_cierre.trim() || [...cuerpo.motivo_cierre.trim()].length > 2000)) {
-        return res.status(400).json({ mensaje: "El motivo de cierre es obligatorio y no debe superar 2000 caracteres" });
+        || !cuerpo.motivo_cierre.trim() || [...cuerpo.motivo_cierre.trim()].length > 100)) {
+        return res.status(400).json({ mensaje: "El motivo de cierre es obligatorio y no debe superar 100 caracteres" });
     }
 
     try {
