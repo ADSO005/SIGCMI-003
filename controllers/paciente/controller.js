@@ -198,6 +198,10 @@ export const listarConfiguracionNotificaciones = async (req, res) => {
 };
 
 export const actualizarConfiguracionNotificaciones = async (req, res) => {
+    const campos = new Set(['_csrf', 'correo', 'sms', 'whatsapp', 'recordatorio_24h', 'recordatorio_1h', 'confirmacion_cita', 'cancelacion_cita', 'reprogramacion', 'nuevo_diagnostico']);
+    if (Object.entries(req.body).some(([campo, valor]) => !campos.has(campo) || (campo !== '_csrf' && valor !== 'on'))) {
+        return res.status(400).send('Las preferencias contienen valores no válidos. Regresa al formulario e inténtalo nuevamente.');
+    }
     const data = {
         correo: true,
         sms: req.body.sms ? true : false,

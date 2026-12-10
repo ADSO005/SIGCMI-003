@@ -53,6 +53,11 @@ const Usuario = db.define(
             allowNull: false,
         },
 
+        terminos_condiciones: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+
         confirmado: {
             type: DataTypes.BOOLEAN,
             defaultValue: false,

@@ -10,7 +10,9 @@ import {
 import { Usuario, Cita, Medico, Especialidad, EstadoCita } from '../../models/index.js'
 import { mostrarFormularioCancelacion, solicitarCodigoCancelacion, verificarCodigoCancelacion } from '../../controllers/paciente/cancelAppointment.js'
 import { solicitarCodigoCitaPaciente, verificarCodigoCitaPaciente, cancelarCodigoCitaPaciente, listarHorasDisponiblesCitaPaciente, listarDiasDisponiblesCitaPaciente } from '../../controllers/paciente/appointmentIdentityController.js'
-import { mostrarEdicionPerfil, guardarEdicionPerfil, cambiarContrasenaPaciente, obtenerOCrearPerfilPaciente } from '../../controllers/paciente/profileController.js'
+import { mostrarEdicionPerfil, guardarEdicionPerfil, cambiarContrasenaPaciente, confirmarCorreoPaciente, obtenerOCrearPerfilPaciente } from '../../controllers/paciente/profileController.js'
+import { patientCsrf } from '../../middleware/patientCsrf.js'
+import { obtenerFechaActualBogota, obtenerEstadoCitaPaciente } from '../../helpers/patientAppointmentStatus.js'
 
 
 const router = express.Router()
@@ -62,9 +64,10 @@ router.get('/perfil', auth, role(3), async (req, res) => {
 // ======================================================
 // VISTA: EDITAR PERFIL (GET /paciente/perfil/editar)
 // ======================================================
-router.get('/perfil/editar', auth, role(3), mostrarEdicionPerfil)
-router.post('/perfil/editar', auth, role(3), guardarEdicionPerfil)
-router.post('/perfil/cambiar-password', auth, role(3), cambiarContrasenaPaciente)
+router.get('/perfil/editar', auth, role(3), patientCsrf, mostrarEdicionPerfil)
+router.post('/perfil/editar', auth, role(3), patientCsrf, guardarEdicionPerfil)
+router.post('/perfil/cambiar-password', auth, role(3), patientCsrf, cambiarContrasenaPaciente)
+router.post('/perfil/confirmar-correo', auth, role(3), patientCsrf, confirmarCorreoPaciente)
 
 /* PORTAL DEL PACIENTE: GET /paciente/dashboard */
 router.get('/dashboard', auth, role(3), async (req, res) => {
@@ -96,6 +99,7 @@ router.get('/dashboard', auth, role(3), async (req, res) => {
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
         }).format(new Date(`${fecha}T12:00:00`))
 
+        const fechaActualBogota = obtenerFechaActualBogota()
         const citas = citasDB.map((cita) => ({
             id: cita.id_cita,
             medicoId: cita.medico_id,
@@ -106,11 +110,11 @@ router.get('/dashboard', auth, role(3), async (req, res) => {
             doctor: cita.Medico?.Usuario
                 ? `Dr. ${cita.Medico.Usuario.nombres} ${cita.Medico.Usuario.apellidos}`
                 : 'Médico asignado',
-            estado: cita.Estado?.nombre || 'Estado no disponible'
+            estado: obtenerEstadoCitaPaciente(cita.fecha, cita.Estado?.nombre, fechaActualBogota)
         }))
 
         const proximaCita = citasDB.find((cita) =>
-            ['Pendiente', 'Confirmada'].includes(cita.Estado?.nombre)
+            cita.fecha >= fechaActualBogota && ['Pendiente', 'Confirmada'].includes(cita.Estado?.nombre)
         )
         const proximaCitaVista = proximaCita ? {
             fecha: formatearFecha(proximaCita.fecha),
@@ -171,8 +175,8 @@ router.get(
     obtenerHistorialDiagnosticos
 );
 
-router.get('/notificaciones', auth, role(3), listarConfiguracionNotificaciones);
-router.post('/notificacion', auth, role(3), actualizarConfiguracionNotificaciones);
+router.get('/notificaciones', auth, role(3), patientCsrf, listarConfiguracionNotificaciones);
+router.post('/notificacion', auth, role(3), patientCsrf, actualizarConfiguracionNotificaciones);
 router.post('/citas/codigo/solicitar', auth, role(3), solicitarCodigoCitaPaciente);
 router.post('/citas/codigo/verificar', auth, role(3), verificarCodigoCitaPaciente);
 router.post('/citas/codigo/cancelar', auth, role(3), cancelarCodigoCitaPaciente);

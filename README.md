@@ -27,8 +27,6 @@ SIGCMI is an intelligent medical appointment management system built with Node.j
 ### Authentication & Security
 - JSON Web Token (JWT)
 - Bcrypt
-- Express Validator
-- CSRF Protection
 - Cookie Parser
 
 ### Frontend
@@ -96,17 +94,11 @@ For development, start the server without rewriting the tracked CSS file:
 npm run dev
 ```
 
-When you intentionally change Tailwind classes, rebuild the stylesheet once with:
-
-```bash
-npm run css:build
-```
-
-To keep the Tailwind watcher running while actively styling, start it separately:
-
-```bash
-npm run css
-```
+Application styles are maintained directly in `public/css/output.css`.
+`public/css/input.css` only imports Tailwind. Do not rebuild `output.css` from
+`input.css`, since that would overwrite the maintained styles. Shared styles in
+`public/shared/css` remain separate. Add any new utility styles explicitly to
+`output.css`; they are not generated automatically.
 
 To start only the server:
 

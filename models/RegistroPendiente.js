@@ -62,6 +62,11 @@ const RegistroPendiente = db.define(
             allowNull: false
         },
 
+        terminos_condiciones: {
+            type: DataTypes.DATE,
+            allowNull: true
+        },
+
         token: {
             type: DataTypes.STRING(150),
             allowNull: false,

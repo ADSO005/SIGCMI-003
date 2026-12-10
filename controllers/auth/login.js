@@ -111,7 +111,6 @@ const logout = async (req, res) => {
             }
         }
     }
-
     res.clearCookie("cookieLogin");
     // Permite volver al formulario sin pasar otra vez por el homepage.
     res.cookie("visitaHomepage", "1", { httpOnly: true, sameSite: "lax" });
