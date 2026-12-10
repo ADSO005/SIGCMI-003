@@ -26,7 +26,7 @@ export function validarPerfil(body) {
         if (!datos.contactoNombres) errores.contactoNombres = 'Ingresa el nombre del contacto de emergencia.'
         if (!datos.contactoTelefono && !datos.contactoCorreo) errores.contactoTelefono = 'Ingresa al menos un teléfono o correo de contacto.'
     }
-    for (const [campo, max] of Object.entries({ direccion: 150, departamento: 100, ciudad: 100, alergias: 65535, condicionesMedicas: 65535 })) if (datos[campo].length > max) errores[campo] = `Máximo ${max} caracteres.`
+    for (const [campo, max] of Object.entries({ direccion: 150, departamento: 100, ciudad: 100, alergias: 250, condicionesMedicas: 250 })) if (datos[campo].length > max) errores[campo] = `Máximo ${max} caracteres.`
     if (datos.tipoSangre && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(datos.tipoSangre)) errores.tipoSangre = 'Selecciona un tipo de sangre válido.'
     if (datos.ciudad && !datos.departamento) errores.departamento = 'Indica el departamento de la ciudad.'
     if (datos.departamento && !datos.ciudad) errores.ciudad = 'Indica la ciudad o municipio.'

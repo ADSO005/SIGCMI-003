@@ -27,12 +27,12 @@ const Paciente = db.define(
         },
 
         alergias: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 
         condiciones_medicas: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 

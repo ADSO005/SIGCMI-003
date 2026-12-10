@@ -5,6 +5,16 @@ import { patientCsrf } from '../../middleware/patientCsrf.js'
 
 const valido = { nombres: 'María José', apellidos: "O'Connor-Pérez", correo: 'maria@example.com', telefono: '3001234567' }
 
+test('limita las condiciones médicas a 250 caracteres', () => {
+    assert.equal(validarPerfil({ ...valido, condicionesMedicas: 'á'.repeat(250) }).errores.condicionesMedicas, undefined)
+    assert.ok(validarPerfil({ ...valido, condicionesMedicas: 'á'.repeat(251) }).errores.condicionesMedicas)
+})
+
+test('limita las alergias a 250 caracteres', () => {
+    assert.equal(validarPerfil({ ...valido, alergias: 'á'.repeat(250) }).errores.alergias, undefined)
+    assert.ok(validarPerfil({ ...valido, alergias: 'á'.repeat(251) }).errores.alergias)
+})
+
 test('valida datos del perfil y conserva campos opcionales', () => {
     assert.deepEqual(validarPerfil(valido).errores, {})
     const { errores } = validarPerfil({ ...valido, correo: 'incorrecto', telefono: '123', tipoSangre: 'X', contactoNombres: 'Ana', direccion: 'x'.repeat(151) })
