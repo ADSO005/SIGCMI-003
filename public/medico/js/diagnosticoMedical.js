@@ -1,6 +1,8 @@
 (() => {
   const form = document.getElementById("formDiagnostico");
   if (!form) return;
+  const limiteTextoClinico = 250;
+  const limiteVersionPrescripciones = 65535;
   const nombres = ["diagnostico", "sintomas", "tratamiento", "notas_adicionales", "temperatura", "altura", "peso", "frecuencia_cardiaca", "presion_arterial"];
   const campos = Object.fromEntries(nombres.map(nombre => [nombre, form.elements.namedItem(nombre)]));
   const elemento = id => document.getElementById(id);
@@ -275,7 +277,8 @@
         ? datos.medicamentos?.length === 0
         : datos?.decision_medicamentos === "Requiere" && datos.medicamentos?.length > 0;
     return decisionValida && cantidadesValidas
-      && Number.isSafeInteger(datos.version_prescripciones) && datos.version_prescripciones >= 0
+      && Number.isSafeInteger(datos.version_prescripciones)
+      && datos.version_prescripciones >= 0 && datos.version_prescripciones <= limiteVersionPrescripciones
       && Array.isArray(datos.medicamentos) && datos.medicamentos.every(medicamentoValido);
   }
   async function cargarMedicamentos(opciones = {}) {
@@ -518,7 +521,7 @@
       let error = "";
       if (nombre === "diagnostico" && !texto) error = "El diagnóstico es obligatorio y no puede contener solo espacios.";
       else if (["diagnostico", "sintomas", "tratamiento", "notas_adicionales"].includes(nombre)
-        && new TextEncoder().encode(campo.value).length > 65535) error = "El texto supera el límite de 65535 bytes UTF-8.";
+        && [...campo.value].length > limiteTextoClinico) error = `El texto no debe superar ${limiteTextoClinico} caracteres.`;
       else if (texto && Object.hasOwn(escalas, nombre)) {
         const partes = /^[+-]?(\d+)(?:\.(\d+))?$/.exec(texto);
         const [precision, escala] = escalas[nombre];
