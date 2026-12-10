@@ -40,14 +40,10 @@ const Cita = db.define(
             allowNull: false,
         },
 
-        // Sin valores numéricos por defecto: se desconoce la duración y el descanso de las citas antiguas.
+        // Sin duración predeterminada: las citas antiguas pueden tener duración desconocida.
         duracion_minutos: {
             type: DataTypes.INTEGER, allowNull: true, defaultValue: null,
             validate: { isInt: true, min: 1, max: 1440 },
-        },
-        descanso_posterior_minutos: {
-            type: DataTypes.INTEGER, allowNull: true, defaultValue: null,
-            validate: { isInt: true, min: 0, max: 1440 },
         },
 
         motivo_consulta: {
@@ -56,11 +52,6 @@ const Cita = db.define(
         },
 
         fecha_creacion: {
-            type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW,
-        },
-
-        fecha_actualizacion: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW,
         },
