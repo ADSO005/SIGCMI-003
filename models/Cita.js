@@ -47,7 +47,7 @@ const Cita = db.define(
         },
 
         motivo_consulta: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(100),
             allowNull: true,
         },
 
@@ -72,7 +72,7 @@ const Cita = db.define(
         },
 
         motivo_cierre_sin_finalizar: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(100),
             allowNull: true,
         },
 
@@ -82,7 +82,7 @@ const Cita = db.define(
         },
 
         motivo_cancelacion: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(100),
             allowNull: true,
         },
 
@@ -107,7 +107,7 @@ const Cita = db.define(
         },
 
         motivo_reprogramacion: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(100),
             allowNull: true,
         },
     },
