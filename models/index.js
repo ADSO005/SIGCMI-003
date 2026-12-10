@@ -10,7 +10,6 @@ import Diagnostico from "./Diagnostico.js";
 import Prescripcion from "./Prescripcion.js";
 import Notificacion from "./Notificacion.js";
 import ConfiguracionNotificacion from "./ConfiguracionNotificacion.js";
-import SolicitudWhatsApp from "./SolicitudWhatsApp.js";
 import ConfiguracionWhatsApp from "./ConfiguracionWhatsApp.js";
 import Token from "./Token.js";
 
@@ -27,7 +26,6 @@ export {
     Prescripcion,
     Notificacion,
     ConfiguracionNotificacion,
-    SolicitudWhatsApp,
     ConfiguracionWhatsApp,
     Token,
 };

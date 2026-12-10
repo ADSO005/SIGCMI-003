@@ -1,4 +1,4 @@
-import { fn, col } from "sequelize";
+import { fn, col, Op } from "sequelize";
 import {
     Usuario,
     Paciente,
@@ -6,7 +6,7 @@ import {
     Especialidad,
     EstadoCita,
     Cita,
-    SolicitudWhatsApp
+    Notificacion
 } from "../../models/index.js";
 
 export const verDashboard = async (req, res) => {
@@ -49,7 +49,20 @@ export const verDashboard = async (req, res) => {
             cita.hora = cita.hora.substring(0, 5);
         });
 
-        const notificacionesHoy = await SolicitudWhatsApp.count();
+        const inicioHoy = new Date(`${hoy}T00:00:00.000Z`);
+        const inicioManana = new Date(inicioHoy);
+        inicioManana.setUTCDate(inicioManana.getUTCDate() + 1);
+
+        const notificacionesHoy = await Notificacion.count({
+            where: {
+                canal: "WhatsApp",
+                estado: "Enviada",
+                actualizado: {
+                    [Op.gte]: inicioHoy,
+                    [Op.lt]: inicioManana
+                }
+            }
+        });
 
 
         const stats = {
@@ -129,7 +142,6 @@ export const verDashboard = async (req, res) => {
 
         const coloresEstado = {
             Pendiente: "#335CD8",
-            Confirmada: "#00BC8D",
             "En Curso": "#F59E0B",
             Completada: "#059669",
             Cancelada: "#EF4444"
