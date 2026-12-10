@@ -17,7 +17,6 @@ import Notificacion from "./Notificacion.js";
 
 import ConfiguracionNotificacion from "./ConfiguracionNotificacion.js";
 
-import SolicitudWhatsApp from "./SolicitudWhatsApp.js";
 import Token from "./Token.js";
 
 export default function asociarModelos() {
@@ -249,36 +248,5 @@ export default function asociarModelos() {
         as: "Destinatario",
     });
 
-
-    //==================================================
-    // WHATSAPP
-    //==================================================
-
-    //--------------------------------------------------
-    // Usuario -> Solicitudes WhatsApp
-    //--------------------------------------------------
-
-    Usuario.hasMany(SolicitudWhatsApp, {
-        foreignKey: "usuario_asignado",
-        as: "SolicitudesAsignadas",
-    });
-
-    SolicitudWhatsApp.belongsTo(Usuario, {
-        foreignKey: "usuario_asignado",
-        as: "Administrador",
-    });
-
-
-    //--------------------------------------------------
-    // Cita -> Solicitudes WhatsApp
-    //--------------------------------------------------
-
-    Cita.hasMany(SolicitudWhatsApp, {
-        foreignKey: "cita_id",
-    });
-
-    SolicitudWhatsApp.belongsTo(Cita, {
-        foreignKey: "cita_id",
-    });
 
 }
