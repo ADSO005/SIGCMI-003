@@ -16,7 +16,6 @@ import Prescripcion from "./Prescripcion.js";
 import Notificacion from "./Notificacion.js";
 
 import ConfiguracionNotificacion from "./ConfiguracionNotificacion.js";
-import ColaNotificacion from "./ColaNotificacion.js";
 
 import SolicitudWhatsApp from "./SolicitudWhatsApp.js";
 import Token from "./Token.js";
@@ -250,33 +249,6 @@ export default function asociarModelos() {
         as: "Destinatario",
     });
 
-
-    //--------------------------------------------------
-    // Usuario -> Notificaciones Enviadas
-    //--------------------------------------------------
-
-    Usuario.hasMany(Notificacion, {
-        foreignKey: "enviado_por",
-        as: "NotificacionesEnviadas",
-    });
-
-    Notificacion.belongsTo(Usuario, {
-        foreignKey: "enviado_por",
-        as: "Remitente",
-    });
-
-
-    //--------------------------------------------------
-    // Notificación -> Cola
-    //--------------------------------------------------
-
-    Notificacion.hasMany(ColaNotificacion, {
-        foreignKey: "notificacion_id",
-    });
-
-    ColaNotificacion.belongsTo(Notificacion, {
-        foreignKey: "notificacion_id",
-    });
 
     //==================================================
     // WHATSAPP

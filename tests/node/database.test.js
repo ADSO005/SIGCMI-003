@@ -25,8 +25,12 @@ test('fresh installation, model queries and doctor pages without weekly request 
     const [tables] = await connection.query('SHOW TABLES');
     assert.equal(tables.some(row => Object.values(row).some(name => name.startsWith('solicitudes_horarios'))), false);
     assert.equal(tables.some(row => Object.values(row).includes('plantillas_notificaciones')), false);
+    assert.equal(tables.some(row => Object.values(row).includes('cola_notificaciones')), false);
     const [notificationColumns] = await connection.query('SHOW COLUMNS FROM notificaciones');
     assert.equal(notificationColumns.some(column => column.Field === 'plantilla_id'), false);
+    for (const name of ['intentos', 'fecha_programada', 'turno', 'actualizado']) {
+      assert.ok(notificationColumns.some(column => column.Field === name), `${name} debe estar en notificaciones`);
+    }
     const [userColumns] = await connection.query('SHOW COLUMNS FROM usuarios');
     for (const name of ['token', 'codigo', 'codigo_expira', 'codigo_intentos', 'codigo_ultimo_envio', 'codigo_solicitudes', 'codigo_ventana_inicio']) {
       assert.equal(userColumns.some(column => column.Field === name), false, `${name} ya no debe existir en usuarios`);

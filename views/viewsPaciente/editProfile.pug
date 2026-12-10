@@ -1,465 +1,580 @@
 extends ./layout
 
 block content
-  form#formCambiarPassword(action="/paciente/perfil/cambiar-password" method="POST")
+  .patient-profile-shell
+    include ./includes/sidebar
+    .patient-profile-content
+      - const erroresCampos = typeof errores === 'undefined' ? {} : errores
+      form#formCambiarPassword(action="/paciente/perfil/cambiar-password" method="POST")
+        input(type="hidden" name="_csrf" value=patientCsrf)
 
-  div(class="min-h-screen bg-blue-50 pb-12 relative")
-    // Formulario principal que envuelve toda la vista
-    form(id="formEditarPerfil" action="/paciente/perfil/editar" method="POST")
+      if typeof correoPendiente !== 'undefined' && correoPendiente
+        form(action="/paciente/perfil/confirmar-correo" method="POST" class="max-w-6xl mx-auto mt-4 p-4 bg-white rounded-xl")
+          input(type="hidden" name="_csrf" value=patientCsrf)
+          input(type="hidden" name="correoPendiente" value=correoPendiente)
+          label(for="codigoCorreo") Ingresa el código enviado a #{correoPendiente}
+          input#codigoCorreo(type="text" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="border rounded p-2 mx-2")
+          button(type="submit" class="bg-indigo-700 text-white rounded p-2") Confirmar correo
+          if errorCorreo
+            p(role="alert" class="text-red-600")= errorCorreo
 
-      // Encabezado Azul Superior con Botones
-      header(class="bg-indigo-700 text-white px-6 py-4 flex items-center justify-between shadow-md")
-        a(href="/paciente/perfil" class="flex items-center gap-2 text-lg font-medium hover:opacity-90")
-          span ←
-          span Mi Perfil
+      div.patient-profile-page(class="min-h-screen pb-12 relative")
+        // Formulario principal que envuelve toda la vista
+        form(id="formEditarPerfil" action="/paciente/perfil/editar" method="POST")
+          input(type="hidden" name="_csrf" value=patientCsrf)
 
-        div(class="flex items-center gap-3")
-          a(
-            href="/paciente/perfil"
-            class="text-xs font-semibold bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-1"
-          )
-            span ✕
-            span Cancelar
+          // Encabezado Azul Superior con Botones
+          header.patient-profile-header(class="bg-indigo-700 text-white px-6 py-4 flex items-center justify-between shadow-md")
+            .patient-profile-heading
+              a(href="/paciente/perfil" class="flex items-center gap-2 text-lg font-medium hover:opacity-90")
+                i(data-lucide="arrow-left" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Mi Perfil
+              p.patient-profile-subtitle Gestiona tu información personal, médica y de contacto
 
-          button(
-            type="button"
-            id="btnAbrirModal"
-            class="text-xs font-semibold bg-white text-indigo-700 hover:bg-blue-50 px-4 py-2 rounded-lg transition shadow flex items-center gap-1 cursor-pointer"
-          )
-            span 💾
-            span Guardar Cambios
+            div(class="flex items-center gap-3")
+              a(
+                href="/paciente/perfil"
+                class="text-xs font-semibold bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-1"
+              )
+                i(data-lucide="x" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Cancelar
 
-      if mensajeExito
-        div(class="max-w-6xl mx-auto mt-4 px-4")
-          div(role="status" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800")= mensajeExito
-
-      // Contenedor principal de 2 columnas
-      main(class="max-w-6xl mx-auto mt-8 px-4 grid grid-cols-1 md:grid-cols-2 gap-6")
-
-        // ==========================================
-        // COLUMNA IZQUIERDA
-        // ==========================================
-        div(class="flex flex-col gap-6")
-
-          // Tarjeta de Avatar y Nombre
-          div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 text-center flex flex-col items-center")
-            div(class="w-24 h-24 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl font-bold mb-4")
-              | 👤
-            h1(class="text-xl font-bold text-slate-800")
-              | #{paciente.nombres ? (paciente.nombres + ' ' + (paciente.apellidos || '')) : 'Datos del paciente'}
-
-          // Tarjeta: Información Personal
-          div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-            div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
-              span 👤
-              span Información Personal
-
-            div(class="space-y-3")
-              // Nombres
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 👤
-                div(class="w-full text-xs")
-                  label(for="nombres" class="block text-slate-500 font-medium mb-0.5") Nombres
-                  input(
-                    id="nombres"
-                    name="nombres"
-                    type="text"
-                    value=paciente.nombres || ''
-                    required
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
-
-              // Apellidos
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 👤
-                div(class="w-full text-xs")
-                  label(for="apellidos" class="block text-slate-500 font-medium mb-0.5") Apellidos
-                  input(
-                    id="apellidos"
-                    name="apellidos"
-                    type="text"
-                    value=paciente.apellidos || ''
-                    required
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
-
-              // Correo Electrónico
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") ✉
-                div(class="w-full text-xs")
-                  label(for="correo" class="block text-slate-500 font-medium mb-0.5") Correo Electrónico
-                  input(
-                    id="correo"
-                    name="correo"
-                    type="email"
-                    value=paciente.correo || ''
-                    required
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
-
-              // Teléfono
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 📞
-                div(class="w-full text-xs")
-                  label(for="telefono" class="block text-slate-500 font-medium mb-0.5") Teléfono
-                  input(
-                    id="telefono"
-                    name="telefono"
-                    type="tel"
-                    value=paciente.telefono || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
-
-              // Fecha de Nacimiento
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 📅
-                div(class="w-full text-xs")
-                  label(for="fechaNacimiento" class="block text-slate-500 font-medium mb-0.5") Fecha de Nacimiento (solo lectura)
-                  input(
-                    id="fechaNacimiento"
-                    name="fechaNacimiento"
-                    type="date"
-                    disabled
-                    value=paciente.fechaNacimiento ? String(paciente.fechaNacimiento).slice(0, 10) : ''
-                    class="w-full bg-transparent font-semibold text-slate-500 outline-none cursor-not-allowed"
-                  )
-
-              // Tipo de Documento (Solo Lectura)
-              div(class="flex items-center gap-3 bg-blue-100/60 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-400") 💳
-                div(class="w-full text-xs")
-                  p(class="text-slate-500 font-medium") Tipo de Documento
-                  p(class="font-semibold text-slate-600") #{paciente.tipoDocumento || 'CC'}
-
-              // Número de Documento (Solo Lectura)
-              div(class="flex items-center gap-3 bg-blue-100/60 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-400") 💳
-                div(class="w-full text-xs")
-                  p(class="text-slate-500 font-medium") Número de Documento
-                  p(class="font-semibold text-slate-600") #{paciente.numeroDocumento || '1234567890'}
-
-            // Sección desplegable para cambiar la contraseña
-            div(class="mt-6 pt-4 border-t border-slate-100")
-              button#btnTogglePassword(
+              button(
                 type="button"
-                aria-expanded=abrirSeccionPassword ? 'true' : 'false'
-                aria-controls="seccionPassword"
-                class="flex w-full items-center justify-between text-left text-xs font-bold text-slate-700"
+                id="btnAbrirModal"
+                class="text-xs font-semibold bg-white text-indigo-700 hover:bg-blue-50 px-4 py-2 rounded-lg transition shadow flex items-center gap-1 cursor-pointer"
               )
-                span Cambiar contraseña
-                span#iconoTogglePassword(aria-hidden="true")= abrirSeccionPassword ? '▲' : '▼'
+                i(data-lucide="save" class="h-5 w-5 shrink-0" aria-hidden="true")
+                span Guardar Cambios
 
-              div#seccionPassword(
-                data-abierta=abrirSeccionPassword ? 'true' : 'false'
-                class=abrirSeccionPassword ? 'mt-4 space-y-3' : 'hidden mt-4 space-y-3'
-              )
-                p(class="text-xs text-slate-400")
-                  | Usa al menos 6 caracteres con letras, números y un carácter especial.
+          if mensajeExito
+            div(class="max-w-6xl mx-auto mt-4 px-4")
+              div(role="status" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800")= mensajeExito
 
-                input(
-                  type="password"
-                  name="passwordActual"
-                  id="passwordActual"
-                  form="formCambiarPassword"
-                  autocomplete="current-password"
-                  placeholder="Contraseña actual*"
-                  class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
+          // Contenedor principal de 2 columnas
+          main.patient-profile-grid(class="max-w-6xl mx-auto mt-8 px-4 grid grid-cols-1 md:grid-cols-2 gap-6")
+
+            // ==========================================
+            // COLUMNA IZQUIERDA
+            // ==========================================
+            div.patient-profile-column(class="flex flex-col gap-6")
+
+              // Tarjeta de Avatar y Nombre
+              section.patient-profile-identity(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+                div(class="w-24 h-24 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl font-bold mb-4")
+                  i(data-lucide="user-round" class="h-12 w-12" aria-hidden="true")
+                div.patient-profile-name
+                  h1(class="text-xl font-bold text-slate-800")
+                    | #{paciente.nombres ? (paciente.nombres + ' ' + (paciente.apellidos || '')) : 'Datos del paciente'}
+                  span.patient-profile-role Paciente
+
+              // Tarjeta: Información Personal
+              section.patient-profile-card(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+                div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
+                  i(data-lucide="user-round" class="h-5 w-5 shrink-0" aria-hidden="true")
+                  span Información Personal
+
+                div.patient-profile-fields(class="space-y-3")
+                  // Nombres
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="nombres" class="block text-slate-500 font-medium mb-0.5") Nombres
+                      input(
+                        id="nombres"
+                        name="nombres"
+                        type="text"
+                        value=paciente.nombres || ''
+                        required
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.nombres
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.nombres
+
+                  // Apellidos
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="apellidos" class="block text-slate-500 font-medium mb-0.5") Apellidos
+                      input(
+                        id="apellidos"
+                        name="apellidos"
+                        type="text"
+                        value=paciente.apellidos || ''
+                        required
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.apellidos
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.apellidos
+
+                  // Correo Electrónico
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="mail" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="correo" class="block text-slate-500 font-medium mb-0.5") Correo Electrónico
+                      input(
+                        id="correo"
+                        name="correo"
+                        type="email"
+                        value=paciente.correo || ''
+                        required
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.correo
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.correo
+
+                  // Teléfono
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="phone" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="telefono" class="block text-slate-500 font-medium mb-0.5") Teléfono
+                      input(
+                        id="telefono"
+                        name="telefono"
+                        type="tel"
+                        value=paciente.telefono || ''
+                        placeholder="Ejemplo: 3001234567"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.telefono
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.telefono
+                      p(class="text-slate-500 mt-1") Verifica que el número esté activo y pueda recibir llamadas.
+
+                  // Fecha de Nacimiento
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="calendar-days" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="fechaNacimiento" class="block text-slate-500 font-medium mb-0.5") Fecha de Nacimiento (solo lectura)
+                      input(
+                        id="fechaNacimiento"
+                        name="fechaNacimiento"
+                        type="date"
+                        disabled
+                        value=paciente.fechaNacimiento ? String(paciente.fechaNacimiento).slice(0, 10) : ''
+                        class="w-full bg-transparent font-semibold text-slate-500 outline-none cursor-not-allowed"
+                      )
+
+                  // Tipo de Documento (Solo Lectura)
+                  div(class="flex items-center gap-3 bg-blue-100/60 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="id-card" class="h-5 w-5 shrink-0 text-indigo-400" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      p(class="text-slate-500 font-medium") Tipo de Documento
+                      p(class="font-semibold text-slate-600") #{paciente.tipoDocumento || 'CC'}
+
+                  // Número de Documento (Solo Lectura)
+                  div(class="flex items-center gap-3 bg-blue-100/60 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="id-card" class="h-5 w-5 shrink-0 text-indigo-400" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      p(class="text-slate-500 font-medium") Número de Documento
+                      p(class="font-semibold text-slate-600") #{paciente.numeroDocumento || '1234567890'}
+
+              // Sección desplegable para cambiar la contraseña
+              section.patient-profile-card.patient-profile-password
+                button#btnTogglePassword(
+                  type="button"
+                  aria-expanded=abrirSeccionPassword ? 'true' : 'false'
+                  aria-controls="seccionPassword"
+                  class="flex w-full items-center justify-between text-left text-xs font-bold text-slate-700"
                 )
-                input(
-                  type="password"
-                  name="passwordNueva"
-                  id="passwordNueva"
-                  form="formCambiarPassword"
-                  autocomplete="new-password"
-                  placeholder="Contraseña nueva*"
-                  class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
-                )
-                input(
-                  type="password"
-                  name="confirmarPassword"
-                  id="confirmarPassword"
-                  form="formCambiarPassword"
-                  autocomplete="new-password"
-                  placeholder="Repetir contraseña nueva*"
-                  class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
-                )
+                  span Cambiar contraseña
+                  span#iconoTogglePassword(aria-hidden="true" class=abrirSeccionPassword ? "rotate-180" : "")
+                    i(data-lucide="chevron-down" class="h-5 w-5")
 
-                if errorPassword
-                  p(role="alert" class="text-xs font-medium text-red-600")= errorPassword
-                if mensajePassword
-                  p(role="status" class="text-xs font-medium text-green-700")= mensajePassword
+                div#seccionPassword(
+                  data-abierta=abrirSeccionPassword ? 'true' : 'false'
+                  class=abrirSeccionPassword ? 'mt-4 space-y-3' : 'hidden mt-4 space-y-3'
+                )
+                  p(class="text-xs text-slate-400")
+                    | Usa entre 8 y 16 caracteres, con mayúscula, minúscula, número y símbolo. Al cambiarla deberás iniciar sesión nuevamente.
 
+                  input(
+                    type="password"
+                    name="passwordActual"
+                    id="passwordActual"
+                    form="formCambiarPassword"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Contraseña actual*"
+                    class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
+                  )
+                  input(
+                    type="password"
+                    name="passwordNueva"
+                    id="passwordNueva"
+                    form="formCambiarPassword"
+                    autocomplete="new-password"
+                    required
+                    minlength="8"
+                    maxlength="16"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,16}"
+                    title="Entre 8 y 16 caracteres, con mayúscula, minúscula, número y símbolo."
+                    placeholder="Contraseña nueva*"
+                    class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
+                  )
+                  input(
+                    type="password"
+                    name="confirmarPassword"
+                    id="confirmarPassword"
+                    form="formCambiarPassword"
+                    autocomplete="new-password"
+                    required
+                    minlength="8"
+                    maxlength="16"
+                    placeholder="Repetir contraseña nueva*"
+                    class="w-full bg-blue-50 border border-blue-100 rounded-xl px-4 py-2 text-xs text-slate-700 placeholder-slate-400 outline-none"
+                  )
+
+                  if errorPassword
+                    p(role="alert" class="text-xs font-medium text-red-600")= errorPassword
+                  if mensajePassword
+                    p(role="status" class="text-xs font-medium text-green-700")= mensajePassword
+
+                  button(
+                    type="submit"
+                    form="formCambiarPassword"
+                    class="w-full bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold py-2 rounded-xl transition mt-2 cursor-pointer"
+                  ) Actualizar contraseña
+            // ==========================================
+            // COLUMNA DERECHA
+            // ==========================================
+            div.patient-profile-column(class="flex flex-col gap-6")
+
+              // Tarjeta: Información Médica
+              section.patient-profile-card.patient-profile-medical(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+                div(class="flex items-center gap-2 mb-4 text-red-500 font-semibold text-sm")
+                  i(data-lucide="heart-pulse" class="h-5 w-5 shrink-0" aria-hidden="true")
+                  span Información Médica
+
+                div.patient-profile-fields(class="space-y-3")
+                  // Tipo de Sangre
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="droplet" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="tipoSangre" class="block text-slate-500 font-medium mb-0.5") Tipo de Sangre
+                      select(
+                        id="tipoSangre"
+                        name="tipoSangre"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                        option(value="" selected=(!paciente.tipoSangre)) No lo sé
+                        each tipo in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+                          option(value=tipo selected=(paciente.tipoSangre === tipo))= tipo
+                      if erroresCampos.tipoSangre
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.tipoSangre
+
+                  // Alergias
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="shield-alert" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="alergias" class="block text-slate-500 font-medium mb-0.5") Alergias
+                      p(class="text-slate-500 mb-1") Indica la sustancia y, si la conoces, la reacción que produce.
+                      input(
+                        id="alergias"
+                        name="alergias"
+                        type="text"
+                        maxlength="250"
+                        value=paciente.alergias || ''
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.alergias
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.alergias
+
+                  // Condiciones Médicas
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="clipboard-list" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="condicionesMedicas" class="block text-slate-500 font-medium mb-0.5") Condiciones Médicas
+                      p(class="text-slate-500 mb-1") Describe las condiciones relevantes para tu atención.
+                      input(
+                        id="condicionesMedicas"
+                        name="condicionesMedicas"
+                        type="text"
+                        maxlength="250"
+                        value=paciente.condicionesMedicas || ''
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.condicionesMedicas
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.condicionesMedicas
+
+              // Tarjeta: Dirección de Residencia
+              section.patient-profile-card.patient-profile-address(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+                div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
+                  i(data-lucide="house" class="h-5 w-5 shrink-0" aria-hidden="true")
+                  span Dirección de Residencia
+
+                div.patient-profile-fields(class="space-y-3")
+                  // Dirección
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    div(class="w-full text-xs")
+                      label(for="direccion" class="block text-slate-500 font-medium mb-0.5") Dirección de Residencia
+                      input(
+                        id="direccion"
+                        name="direccion"
+                        type="text"
+                        value=paciente.direccion || ''
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.direccion
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.direccion
+
+                  // Departamento
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    div(class="w-full text-xs")
+                      label(for="departamento" class="block text-slate-500 font-medium mb-0.5") Departamento
+                      input(
+                        id="departamento"
+                        name="departamento"
+                        type="text"
+                        value=paciente.departamento || ''
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.departamento
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.departamento
+
+                  // Ciudad
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    div(class="w-full text-xs")
+                      label(for="ciudad" class="block text-slate-500 font-medium mb-0.5") Ciudad/Municipio
+                      input(
+                        id="ciudad"
+                        name="ciudad"
+                        type="text"
+                        value=paciente.ciudad || ''
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.ciudad
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.ciudad
+
+              // Tarjeta: Contacto de Emergencia
+              section.patient-profile-card.patient-profile-emergency(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
+                div(class="flex items-center gap-2 mb-4 text-amber-500 font-semibold text-sm")
+                  i(data-lucide="phone" class="h-5 w-5 shrink-0" aria-hidden="true")
+                  span Contacto de Emergencia
+
+                div.patient-profile-fields(class="space-y-3")
+                  p(class="text-slate-500 text-xs") Comprueba que el contacto pueda responder en una emergencia. Su correo y teléfono no se verifican automáticamente.
+                  p#avisoContacto(role="status" class="hidden text-amber-700 text-xs") El contacto tiene el mismo teléfono o correo que tú. Considera registrar un medio diferente.
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="contactoNombres" class="block text-slate-500 font-medium mb-0.5") Nombres
+                      input(
+                        id="contactoNombres"
+                        name="contactoNombres"
+                        type="text"
+                        value=paciente.contactoEmergencia ? paciente.contactoEmergencia.nombres : ''
+                        placeholder="(Nombres)"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.contactoNombres
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.contactoNombres
+
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="user-round" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="contactoApellidos" class="block text-slate-500 font-medium mb-0.5") Apellidos
+                      input(
+                        id="contactoApellidos"
+                        name="contactoApellidos"
+                        type="text"
+                        value=paciente.contactoEmergencia ? paciente.contactoEmergencia.apellidos : ''
+                        placeholder="(Apellidos)"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.contactoApellidos
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.contactoApellidos
+
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="phone" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="contactoTelefono" class="block text-slate-500 font-medium mb-0.5") Teléfono
+                      input(
+                        id="contactoTelefono"
+                        name="contactoTelefono"
+                        type="tel"
+                        value=paciente.contactoEmergencia ? paciente.contactoEmergencia.telefono : ''
+                        placeholder="Ejemplo: 3001234567"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.contactoTelefono
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.contactoTelefono
+
+                  div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
+                    i(data-lucide="mail" class="h-5 w-5 shrink-0 text-indigo-500" aria-hidden="true")
+                    div(class="w-full text-xs")
+                      label(for="contactoCorreo" class="block text-slate-500 font-medium mb-0.5") Correo Electrónico
+                      input(
+                        id="contactoCorreo"
+                        name="contactoCorreo"
+                        type="email"
+                        value=paciente.contactoEmergencia ? paciente.contactoEmergencia.correo : ''
+                        placeholder="usuario@sigcmi.com"
+                        class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                      )
+                      if erroresCampos.contactoCorreo
+                        p(role="alert" class="text-red-600 mt-1")= erroresCampos.contactoCorreo
+
+              // Tarjeta: Seguridad y Privacidad
+              section.patient-profile-security(class="bg-blue-200 rounded-2xl p-5 text-indigo-950 border border-blue-300")
+                h3(class="text-xs font-bold mb-1") Seguridad y Privacidad
+                p(class="text-xs text-indigo-900 leading-relaxed")
+                  | Tu información está protegida con los más altos estándares de seguridad. Cualquier modificación requiere confirmación de contraseña para garantizar que solo tú puedas realizar cambios.
+
+          // ======================================================
+          // MODAL: CONFIRMAR IDENTIDAD (Con capa gris y posición fija de X)
+          // ======================================================
+          div(
+            id="modalConfirmarIdentidad" 
+            data-abrir-modal=abrirModal ? 'true' : 'false'
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden"
+          )
+            div(class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-blue-100 transform transition-all relative")
+
+              // Encabezado del Modal con posición relativa para el botón de cierre
+              div(class="bg-indigo-600 text-white p-6 text-center relative")
                 button(
-                  type="submit"
-                  form="formCambiarPassword"
-                  class="w-full bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold py-2 rounded-xl transition mt-2 cursor-pointer"
-                ) Actualizar contraseña
-        // ==========================================
-        // COLUMNA DERECHA
-        // ==========================================
-        div(class="flex flex-col gap-6")
+                  type="button"
+                  id="btnCerrarModalX"
+                  aria-label="Cerrar confirmación de identidad"
+                  class="absolute top-3 right-3 z-10 text-white/80 hover:text-white text-base font-bold cursor-pointer w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition"
+                )
+                  i(data-lucide="x" class="h-5 w-5" aria-hidden="true")
 
-          // Tarjeta: Información Médica
-          div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-            div(class="flex items-center gap-2 mb-4 text-red-500 font-semibold text-sm")
-              span ❤️
-              span Información Médica
+                h3(class="text-base font-bold mb-2 pr-4") Confirmar Identidad
+                p(class="text-xs text-indigo-100 leading-relaxed px-2")
+                  | Por seguridad, ingresa tu contraseña para guardar los cambios en tu perfil.
 
-            div(class="space-y-3")
-              // Tipo de Sangre
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 🩺
-                div(class="w-full text-xs")
-                  label(for="tipoSangre" class="block text-slate-500 font-medium mb-0.5") Tipo de Sangre
-                  select(
-                    id="tipoSangre"
-                    name="tipoSangre"
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
-                    option(value="" selected=(!paciente.tipoSangre)) Seleccionar
-                    each tipo in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                      option(value=tipo selected=(paciente.tipoSangre === tipo))= tipo
-
-              // Alergias
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 🩺
-                div(class="w-full text-xs")
-                  label(for="alergias" class="block text-slate-500 font-medium mb-0.5") Alergias
+              // Cuerpo del Modal
+              div(class="p-6 space-y-4 text-center")
+                div(class="text-left")
+                  label(for="passwordConfirmacion" class="block text-xs font-semibold text-slate-700 mb-2") Contraseña
                   input(
-                    id="alergias"
-                    name="alergias"
-                    type="text"
-                    value=paciente.alergias || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
+                    type="password"
+                    id="passwordConfirmacion"
+                    name="passwordConfirmacion"
+                    placeholder="Ingresa tu Contraseña"
+                    required
+                    class="w-full bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   )
+                  if errorContrasena
+                    p(id="errorContrasena" role="alert" class="mt-2 text-left text-xs font-medium text-red-600")= errorContrasena
 
-              // Condiciones Médicas
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 📋
-                div(class="w-full text-xs")
-                  label(for="condicionesMedicas" class="block text-slate-500 font-medium mb-0.5") Condiciones Médicas
-                  input(
-                    id="condicionesMedicas"
-                    name="condicionesMedicas"
-                    type="text"
-                    value=paciente.condicionesMedicas || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+                // Botones de Acción del Modal
+                div(class="space-y-2 pt-2")
+                  button(
+                    type="button"
+                    id="btnConfirmarSubmit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 rounded-xl transition shadow cursor-pointer"
+                  ) Confirmar
 
-          // Tarjeta: Dirección de Residencia
-          div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-            div(class="flex items-center gap-2 mb-4 text-indigo-600 font-semibold text-sm")
-              span 🏠
-              span Dirección de Residencia
+                  button(
+                    type="button"
+                    id="btnCancelarModal"
+                    class="w-full bg-blue-50 hover:bg-blue-100 text-slate-700 font-semibold text-xs py-2.5 rounded-xl border border-blue-200 transition cursor-pointer"
+                  ) Cancelar
 
-            div(class="space-y-3")
-              // Dirección
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                div(class="w-full text-xs")
-                  label(for="direccion" class="block text-slate-500 font-medium mb-0.5") Dirección de Residencia
-                  input(
-                    id="direccion"
-                    name="direccion"
-                    type="text"
-                    value=paciente.direccion || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+      // Script en línea para controlar la apertura/cierre del modal
+      script.
+        document.addEventListener('DOMContentLoaded', () => {
+          const modal = document.getElementById('modalConfirmarIdentidad');
+          const btnAbrir = document.getElementById('btnAbrirModal');
+          const btnCerrarX = document.getElementById('btnCerrarModalX');
+          const btnCancelar = document.getElementById('btnCancelarModal');
+          const btnConfirmar = document.getElementById('btnConfirmarSubmit');
+          const form = document.getElementById('formEditarPerfil');
+          const inputPass = document.getElementById('passwordConfirmacion');
+          const btnTogglePassword = document.getElementById('btnTogglePassword');
+          const seccionPassword = document.getElementById('seccionPassword');
+          const formPassword = document.getElementById('formCambiarPassword');
+          const passwordNueva = document.getElementById('passwordNueva');
+          const confirmarPassword = document.getElementById('confirmarPassword');
+          const validarConfirmacion = () => confirmarPassword.setCustomValidity(confirmarPassword.value && confirmarPassword.value !== passwordNueva.value ? 'Las contraseñas no coinciden.' : '');
+          passwordNueva.addEventListener('input', validarConfirmacion);
+          confirmarPassword.addEventListener('input', validarConfirmacion);
+          formPassword.addEventListener('submit', validarConfirmacion);
+          const avisoContacto = document.getElementById('avisoContacto');
+          const actualizarAvisoContacto = () => {
+            const valor = name => form.elements.namedItem(name).value.trim().toLowerCase();
+            const coincide = (valor('telefono') && valor('telefono') === valor('contactoTelefono')) || (valor('correo') && valor('correo') === valor('contactoCorreo'));
+            avisoContacto.classList.toggle('hidden', !coincide);
+          };
+          for (const name of ['telefono', 'contactoTelefono', 'correo', 'contactoCorreo']) form.elements.namedItem(name).addEventListener('input', actualizarAvisoContacto);
+          actualizarAvisoContacto();
+          const iconoTogglePassword = document.getElementById('iconoTogglePassword');
 
-              // Departamento
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                div(class="w-full text-xs")
-                  label(for="departamento" class="block text-slate-500 font-medium mb-0.5") Departamento
-                  input(
-                    id="departamento"
-                    name="departamento"
-                    type="text"
-                    value=paciente.departamento || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+          if (btnTogglePassword && seccionPassword && iconoTogglePassword) {
+            const establecerSeccionPassword = (abierta) => {
+              seccionPassword.classList.toggle('hidden', !abierta);
+              btnTogglePassword.setAttribute('aria-expanded', String(abierta));
+              iconoTogglePassword.classList.toggle('rotate-180', abierta);
+            };
 
-              // Ciudad
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                div(class="w-full text-xs")
-                  label(for="ciudad" class="block text-slate-500 font-medium mb-0.5") Ciudad/Municipio
-                  input(
-                    id="ciudad"
-                    name="ciudad"
-                    type="text"
-                    value=paciente.ciudad || ''
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+            btnTogglePassword.addEventListener('click', () => {
+              establecerSeccionPassword(seccionPassword.classList.contains('hidden'));
+            });
 
-          // Tarjeta: Contacto de Emergencia
-          div(class="bg-white rounded-2xl p-6 shadow-sm border border-blue-100")
-            div(class="flex items-center gap-2 mb-4 text-amber-500 font-semibold text-sm")
-              span 📞
-              span Contacto de Emergencia
+            if (seccionPassword.dataset.abierta === 'true') establecerSeccionPassword(true);
+          }
 
-            div(class="space-y-3")
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 👤
-                div(class="w-full text-xs")
-                  label(for="contactoNombres" class="block text-slate-500 font-medium mb-0.5") Nombres
-                  input(
-                    id="contactoNombres"
-                    name="contactoNombres"
-                    type="text"
-                    value=paciente.contactoEmergencia ? paciente.contactoEmergencia.nombres : ''
-                    placeholder="(Nombres)"
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+          const abrirModal = () => {
+            modal.classList.remove('hidden');
+            inputPass.focus();
+          };
 
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 👤
-                div(class="w-full text-xs")
-                  label(for="contactoApellidos" class="block text-slate-500 font-medium mb-0.5") Apellidos
-                  input(
-                    id="contactoApellidos"
-                    name="contactoApellidos"
-                    type="text"
-                    value=paciente.contactoEmergencia ? paciente.contactoEmergencia.apellidos : ''
-                    placeholder="(Apellidos)"
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+          const cerrarModal = () => {
+            modal.classList.add('hidden');
+          };
 
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") 📞
-                div(class="w-full text-xs")
-                  label(for="contactoTelefono" class="block text-slate-500 font-medium mb-0.5") Teléfono
-                  input(
-                    id="contactoTelefono"
-                    name="contactoTelefono"
-                    type="tel"
-                    value=paciente.contactoEmergencia ? paciente.contactoEmergencia.telefono : ''
-                    placeholder="Ninguno"
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+          btnAbrir.addEventListener('click', () => {
+            const get = (name) => form.elements.namedItem(name);
+            const nombreValido = (value) => value.length >= 2 && value.length <= 100 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(value);
+            const correoValido = value => {
+              const partes = value.split('@');
+              if (value.length < 6 || value.length > 150 || partes.length !== 2 || partes[0].length > 64) return false;
+              return /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(partes[0]) && partes[1].split('.').length >= 2 && partes[1].split('.').every(etiqueta => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(etiqueta));
+            };
+            for (const name of ['correo', 'contactoCorreo']) {
+              const field = get(name);
+              const value = field.value.trim();
+              field.setCustomValidity((name === 'contactoCorreo' && !value) || correoValido(value) ? '' : 'Ingresa un correo válido de 6 a 150 caracteres.');
+            }
+            for (const name of ['nombres', 'apellidos', 'contactoNombres', 'contactoApellidos']) {
+              const field = get(name);
+              const value = field.value.trim();
+              const optional = name.startsWith('contacto');
+              field.setCustomValidity((optional && !value) || nombreValido(value) ? '' : 'Ingresa entre 2 y 100 letras; se permiten espacios, guiones y apóstrofos.');
+            }
+            const contacto = ['contactoNombres', 'contactoApellidos', 'contactoTelefono', 'contactoCorreo'].some(name => get(name).value.trim());
+            if (contacto && !get('contactoNombres').value.trim()) get('contactoNombres').setCustomValidity('Ingresa el nombre del contacto de emergencia.');
+            get('contactoTelefono').setCustomValidity(contacto && !get('contactoTelefono').value.trim() && !get('contactoCorreo').value.trim() ? 'Ingresa un teléfono o correo de contacto.' : '');
+            get('ciudad').setCustomValidity(Boolean(get('ciudad').value.trim()) !== Boolean(get('departamento').value.trim()) ? 'Completa la ciudad y el departamento, o deja ambos vacíos.' : '');
+            for (const [name, max] of Object.entries({correo: 150, contactoCorreo: 150, direccion: 150, departamento: 100, ciudad: 100})) get(name).maxLength = max;
+            for (const field of form.querySelectorAll('input:not([type="hidden"]):not([name="passwordConfirmacion"]), select')) {
+              if (field.form === form && !field.disabled && !field.reportValidity()) return;
+            }
+            abrirModal();
+          });
+          btnCerrarX.addEventListener('click', cerrarModal);
+          btnCancelar.addEventListener('click', cerrarModal);
 
-              div(class="flex items-center gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100")
-                span(class="text-indigo-500") ✉
-                div(class="w-full text-xs")
-                  label(for="contactoCorreo" class="block text-slate-500 font-medium mb-0.5") Correo Electrónico
-                  input(
-                    id="contactoCorreo"
-                    name="contactoCorreo"
-                    type="email"
-                    value=paciente.contactoEmergencia ? paciente.contactoEmergencia.correo : ''
-                    placeholder="usuario@sigcmi.com"
-                    class="w-full bg-transparent font-semibold text-slate-800 outline-none"
-                  )
+          btnConfirmar.addEventListener('click', () => {
+            if (!inputPass.value.trim()) {
+              inputPass.focus();
+              inputPass.reportValidity();
+              return;
+            }
+            form.requestSubmit();
+          });
 
-          // Tarjeta: Seguridad y Privacidad
-          div(class="bg-blue-200 rounded-2xl p-5 text-indigo-950 border border-blue-300")
-            h3(class="text-xs font-bold mb-1") Seguridad y Privacidad
-            p(class="text-xs text-indigo-900 leading-relaxed")
-              | Tu información está protegida con los más altos estándares de seguridad. Cualquier modificación requiere confirmación de contraseña para garantizar que solo tú puedas realizar cambios.
+          if (modal.dataset.abrirModal === 'true') abrirModal();
 
-      // ======================================================
-      // MODAL: CONFIRMAR IDENTIDAD (Con capa gris y posición fija de X)
-      // ======================================================
-      div(
-        id="modalConfirmarIdentidad" 
-        data-abrir-modal=abrirModal ? 'true' : 'false'
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden"
-      )
-        div(class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-blue-100 transform transition-all relative")
-
-          // Encabezado del Modal con posición relativa para el botón de cierre
-          div(class="bg-indigo-600 text-white p-6 text-center relative")
-            button(
-              type="button"
-              id="btnCerrarModalX"
-              class="absolute top-3 right-3 z-10 text-white/80 hover:text-white text-base font-bold cursor-pointer w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition"
-            ) ✕
-
-            h3(class="text-base font-bold mb-2 pr-4") Confirmar Identidad
-            p(class="text-xs text-indigo-100 leading-relaxed px-2")
-              | Por seguridad, ingresa tu contraseña para guardar los cambios en tu perfil.
-
-          // Cuerpo del Modal
-          div(class="p-6 space-y-4 text-center")
-            div(class="text-left")
-              label(for="passwordConfirmacion" class="block text-xs font-semibold text-slate-700 mb-2") Contraseña
-              input(
-                type="password"
-                id="passwordConfirmacion"
-                name="passwordConfirmacion"
-                placeholder="Ingresa tu Contraseña"
-                required
-                class="w-full bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-              )
-              if errorContrasena
-                p(id="errorContrasena" role="alert" class="mt-2 text-left text-xs font-medium text-red-600")= errorContrasena
-
-            // Botones de Acción del Modal
-            div(class="space-y-2 pt-2")
-              button(
-                type="button"
-                id="btnConfirmarSubmit"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 rounded-xl transition shadow cursor-pointer"
-              ) Confirmar
-
-              button(
-                type="button"
-                id="btnCancelarModal"
-                class="w-full bg-blue-50 hover:bg-blue-100 text-slate-700 font-semibold text-xs py-2.5 rounded-xl border border-blue-200 transition cursor-pointer"
-              ) Cancelar
-
-  // Script en línea para controlar la apertura/cierre del modal
-  script.
-    document.addEventListener('DOMContentLoaded', () => {
-      const modal = document.getElementById('modalConfirmarIdentidad');
-      const btnAbrir = document.getElementById('btnAbrirModal');
-      const btnCerrarX = document.getElementById('btnCerrarModalX');
-      const btnCancelar = document.getElementById('btnCancelarModal');
-      const btnConfirmar = document.getElementById('btnConfirmarSubmit');
-      const form = document.getElementById('formEditarPerfil');
-      const inputPass = document.getElementById('passwordConfirmacion');
-      const btnTogglePassword = document.getElementById('btnTogglePassword');
-      const seccionPassword = document.getElementById('seccionPassword');
-      const iconoTogglePassword = document.getElementById('iconoTogglePassword');
-
-      if (btnTogglePassword && seccionPassword && iconoTogglePassword) {
-        const establecerSeccionPassword = (abierta) => {
-          seccionPassword.classList.toggle('hidden', !abierta);
-          btnTogglePassword.setAttribute('aria-expanded', String(abierta));
-          iconoTogglePassword.textContent = abierta ? '▲' : '▼';
-        };
-
-        btnTogglePassword.addEventListener('click', () => {
-          establecerSeccionPassword(seccionPassword.classList.contains('hidden'));
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+              cerrarModal();
+            }
+          });
         });
-
-        if (seccionPassword.dataset.abierta === 'true') establecerSeccionPassword(true);
-      }
-
-      const abrirModal = () => {
-        modal.classList.remove('hidden');
-        inputPass.focus();
-      };
-
-      const cerrarModal = () => {
-        modal.classList.add('hidden');
-      };
-
-      btnAbrir.addEventListener('click', abrirModal);
-      btnCerrarX.addEventListener('click', cerrarModal);
-      btnCancelar.addEventListener('click', cerrarModal);
-
-      btnConfirmar.addEventListener('click', () => {
-        if (!inputPass.value.trim()) {
-          inputPass.focus();
-          inputPass.reportValidity();
-          return;
-        }
-        form.requestSubmit();
-      });
-
-      if (modal.dataset.abrirModal === 'true') abrirModal();
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-          cerrarModal();
-        }
-      });
-    });

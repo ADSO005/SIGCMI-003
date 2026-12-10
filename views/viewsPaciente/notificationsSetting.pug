@@ -16,6 +16,7 @@ block content
       //- CONTENIDO PRINCIPAL
       main(class="flex-1 overflow-y-auto p-8 bg-slate-200")
         form(action="/paciente/notificacion" method="POST")
+          input(type="hidden" name="_csrf" value=patientCsrf)
 
           //- Tarjeta Contenedora Principal
           div(class="bg-slate-100 rounded-2xl border border-slate-200 shadow-2xs p-6 lg:p-8 max-w-5xl mx-auto")
