@@ -26,13 +26,13 @@ const Diagnostico = db.define(
         },
 
         version_prescripciones: {
-            type: DataTypes.INTEGER.UNSIGNED,
+            type: DataTypes.SMALLINT.UNSIGNED,
             allowNull: false,
             defaultValue: 0,
             validate: {
                 isInt: true,
                 min: 0,
-                max: 4294967295,
+                max: 65535,
             },
         },
 
@@ -62,22 +62,22 @@ const Diagnostico = db.define(
         },
 
         sintomas: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 
         diagnostico: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 
         tratamiento: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 
         notas_adicionales: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
 

@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 
+const limiteTextoClinico = 250;
 const escalas = { temperatura: [4, 1], altura: [4, 2], peso: [5, 2] };
 export const camposClinicos = ["diagnostico", "sintomas", "tratamiento", "notas_adicionales",
     "temperatura", "altura", "peso", "frecuencia_cardiaca", "presion_arterial"];
 
 export function textoDiagnosticoValido(value) {
-    return typeof value === "string" && value.trim().length > 0 && Buffer.byteLength(value, "utf8") <= 65535;
+    return typeof value === "string" && value.trim().length > 0
+        && [...value.trim()].length <= limiteTextoClinico;
 }
 
 export function validarDiagnostico(cuerpo) {
@@ -17,7 +19,7 @@ export function validarDiagnostico(cuerpo) {
         && (typeof cuerpo.revision !== "string" || !/^[a-f0-9]{64}$/.test(cuerpo.revision)))) {
         return { error: "Envía la revisión obtenida al consultar el diagnóstico, o null para crear" };
     }
-    if (!textoDiagnosticoValido(cuerpo.diagnostico)) return { error: "El diagnóstico es obligatorio y no debe superar 65535 bytes UTF-8" };
+    if (!textoDiagnosticoValido(cuerpo.diagnostico)) return { error: `El diagnóstico es obligatorio y no debe superar ${limiteTextoClinico} caracteres` };
     const datos = {};
     for (const campo of camposClinicos) {
         const valor = cuerpo[campo];
@@ -46,7 +48,7 @@ export function validarDiagnostico(cuerpo) {
                 if (texto.length > 20 || !/^\d+\s*\/\s*\d+$/.test(texto)) return { error: "presion_arterial debe tener formato sistólica/diastólica y máximo 20 caracteres" };
                 datos[campo] = texto.replace(/\s*\/\s*/, "/");
             } else {
-                if (Buffer.byteLength(texto, "utf8") > 65535) return { error: `${campo} supera 65535 bytes UTF-8` };
+                if ([...texto].length > limiteTextoClinico) return { error: `${campo} no debe superar ${limiteTextoClinico} caracteres` };
                 datos[campo] = texto;
             }
         }

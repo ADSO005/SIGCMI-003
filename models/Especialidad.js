@@ -17,7 +17,7 @@ const Especialidad = db.define(
         },
 
         descripcion: {
-            type: DataTypes.TEXT,
+            type: DataTypes.STRING(250),
             allowNull: true,
         },
     },
