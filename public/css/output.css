@@ -7817,3 +7817,10 @@ body.patient-portal .patient-profile-identity > div:first-child {
   .patient-upcoming-card, .patient-summary-count { min-height: 0; }
 }
 
+/* Acceso directo a inicio de sesión desde la portada en móviles. */
+html.homepage .hero-mobile-login { display: none; }
+@media (max-width: 650px) {
+  html.homepage .hero-actions { flex-direction: column; align-items: stretch; }
+  html.homepage .hero-mobile-login { display: inline-flex; }
+  html.homepage .hero-discover { display: none; }
+}

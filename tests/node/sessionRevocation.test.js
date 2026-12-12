@@ -11,7 +11,7 @@ import { logout } from '../../controllers/auth/login.js';
 test('logout revoca solo la sesion actual y el cambio de password revoca las demas', async () => {
     assert.match(process.env.DB_NAME || '', /_test$/);
     const user = await Usuario.create({ rol_id: 1, nombres: 'Sesion', apellidos: 'Prueba', correo: 'session@test.invalid', numero_documento: 'SESSION-TEST', password: 'old-hash', confirmado: true, estado: true });
-    const response = () => ({ redirect(url) { this.url = url; return this; }, clearCookie() { return this; }, status(code) { this.code = code; return this; }, send() { return this; } });
+    const response = () => ({ redirect(url) { this.url = url; return this; }, cookie() { return this; }, clearCookie() { return this; }, status(code) { this.code = code; return this; }, send() { return this; } });
     const allowed = async token => { let next = false; await auth({ cookies: { cookieLogin: token } }, response(), () => { next = true; }); return next; };
     try {
         const first = await createSession(user);
