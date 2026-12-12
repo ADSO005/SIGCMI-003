@@ -15,26 +15,9 @@ const Notificacion = db.define(
             allowNull: false,
         },
 
-        enviado_por: {
-            type: DataTypes.INTEGER,
-            allowNull: true,
-        },
-
-        clave_evento: { type: DataTypes.STRING(100), allowNull: true, unique: true },
+        clave_evento: { type: DataTypes.STRING(100), allowNull: true },
         evento: { type: DataTypes.STRING(40), allowNull: true },
         cita_id: { type: DataTypes.INTEGER, allowNull: true },
-        fecha_cita: { type: DataTypes.DATEONLY, allowNull: true },
-        hora_cita: { type: DataTypes.TIME, allowNull: true },
-
-        titulo: {
-            type: DataTypes.STRING(150),
-            allowNull: true,
-        },
-
-        mensaje: {
-            type: DataTypes.TEXT,
-            allowNull: false,
-        },
 
         canal: {
             type: DataTypes.ENUM(
@@ -45,14 +28,10 @@ const Notificacion = db.define(
             allowNull: false,
         },
 
-        fecha_envio: {
-            type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW,
-        },
-
         estado: {
             type: DataTypes.ENUM(
                 "Pendiente",
+                "Procesando",
                 "Enviada",
                 "Error",
                 "Omitida"
@@ -60,29 +39,29 @@ const Notificacion = db.define(
             defaultValue: "Pendiente",
         },
 
-        tipo: {
-            type: DataTypes.ENUM(
-                "Automatica",
-                "Manual"
-            ),
-            defaultValue: "Automatica",
+        // Campos operativos para procesar la cola dentro de esta misma fila.
+        intentos: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
         },
 
-        fecha_entrega: {
+        fecha_programada: {
             type: DataTypes.DATE,
             allowNull: true,
         },
 
-        error_envio: {
-            type: DataTypes.TEXT,
+        // Identifica temporalmente qué proceso tiene reservada esta notificación.
+        turno: {
+            type: DataTypes.STRING(32),
             allowNull: true,
         },
 
-        // wamid devuelto por Meta; permite enlazar los estados de entrega.
-        id_externo: {
-            type: DataTypes.STRING(120),
+        actualizado: {
+            type: DataTypes.DATE,
             allowNull: true,
         },
+
     },
     {
         tableName: "notificaciones",

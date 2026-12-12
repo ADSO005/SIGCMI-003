@@ -1,7 +1,6 @@
 import { Op } from "sequelize";
 import { obtenerConfig, firmaValida, enviarTexto } from "../../services/whatsapp/cloudApi.js";
 import { procesarMensaje } from "../../services/whatsapp/whatsappService.js";
-import Notificacion from "../../models/Notificacion.js";
 import Usuario from "../../models/Usuario.js";
 import ConfiguracionNotificacion from "../../models/ConfiguracionNotificacion.js";
 
@@ -19,23 +18,6 @@ export const verificarWebhook = async (req, res) => {
     } catch (error) {
         console.error("Error verificando webhook de WhatsApp:", error.message);
         return res.sendStatus(500);
-    }
-};
-
-// Estados de entrega de Meta → tabla `notificaciones` (enlazada por el wamid).
-const aplicarEstado = async (estado) => {
-    const fila = await Notificacion.findOne({ where: { id_externo: estado.id } });
-    if (!fila) return;
-
-    const cuando = estado.timestamp ? new Date(Number(estado.timestamp) * 1000) : new Date();
-    if (estado.status === "failed") {
-        const detalle = estado.errors?.[0];
-        await fila.update({
-            estado: "Error",
-            error_envio: String(detalle?.message || detalle?.title || "Meta no pudo entregar el mensaje.").slice(0, 1000),
-        });
-    } else if (estado.status === "delivered" || estado.status === "read") {
-        await fila.update({ estado: "Enviada", fecha_entrega: fila.fecha_entrega || cuando });
     }
 };
 
@@ -68,14 +50,6 @@ export const recibirWebhook = async (req, res) => {
         for (const entrada of req.body?.entry || []) {
             for (const cambio of entrada.changes || []) {
                 const valor = cambio.value || {};
-
-                for (const estado of valor.statuses || []) {
-                    try {
-                        await aplicarEstado(estado);
-                    } catch (error) {
-                        console.error("Error guardando estado de WhatsApp:", error.message);
-                    }
-                }
 
                 for (const mensaje of valor.messages || []) {
                     if (mensaje.type !== "text") continue;

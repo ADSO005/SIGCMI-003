@@ -72,6 +72,13 @@ export const crearEspecialidad = async (req, res) => {
             });
         }
 
+        if (descripcion && [...descripcion].length > 250) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "La descripcion no puede superar los 250 caracteres."
+            });
+        }
+
 
         if (contieneLenguajeInapropiado(nombre)) {
             return res.status(400).json({
@@ -170,6 +177,13 @@ export const actualizarEspecialidad = async (req, res) => {
             return res.status(400).json({
                 ok: false,
                 mensaje: "El nombre no puede superar los 100 caracteres."
+            });
+        }
+
+        if (descripcion && [...descripcion].length > 250) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "La descripcion no puede superar los 250 caracteres."
             });
         }
 

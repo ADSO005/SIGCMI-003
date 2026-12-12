@@ -32,8 +32,8 @@ const obtenerDatosAccion = async (usuarioId, datos) => {
     const motivoConsulta = String(datos.motivoConsulta || '').trim()
     const citaId = datos.citaId ? Number(datos.citaId) : null
 
-    if (!motivoConsulta || motivoConsulta.length > 2000) {
-        return { error: 'Escribe un motivo de consulta de hasta 2000 caracteres.', status: 400 }
+    if (!motivoConsulta || [...motivoConsulta].length > 100) {
+        return { error: 'Escribe un motivo de consulta de hasta 100 caracteres.', status: 400 }
     }
     if (contieneLenguajeInapropiado(motivoConsulta)) {
         return { error: 'El motivo de consulta contiene lenguaje no permitido.', status: 400 }
