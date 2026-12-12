@@ -16,13 +16,13 @@ const PLANTILLAS_WHATSAPP = {
     recordatorio_1h: { nombre: "recordatorio_1h", idioma: "es_CO" },
 };
 
-const TITULOS = {
-    confirmacion_cita: "Cita registrada",
-    reprogramacion: "Cita reprogramada",
-    cancelacion_cita: "Cita cancelada",
-    recordatorio_24h: "Recordatorio de cita (24 h)",
-    recordatorio_1h: "Recordatorio de cita (1 h)",
-};
+const EVENTOS_VALIDOS = new Set([
+    "confirmacion_cita",
+    "reprogramacion",
+    "cancelacion_cita",
+    "recordatorio_24h",
+    "recordatorio_1h",
+]);
 
 // Los recordatorios solo salen por WhatsApp; el correo cubre los avisos de acción.
 const EVENTOS_CON_CORREO = new Set(["confirmacion_cita", "reprogramacion", "cancelacion_cita"]);
@@ -30,41 +30,35 @@ const EVENTOS_CON_CORREO = new Set(["confirmacion_cita", "reprogramacion", "canc
 const primerNombre = (usuario) => String(usuario.nombres || "").trim().split(/\s+/)[0] || "paciente";
 
 // Registra el intento en `notificaciones` y ejecuta el envío sin propagar errores.
-// `enviar` puede devolver el id del mensaje de Meta para enlazar sus estados de entrega.
 const registrar = async (usuario, evento, canal, cita, enviar) => {
     const fila = await Notificacion.create({
         usuario_id: usuario.id_usuario,
-        enviado_por: usuario.id_usuario,
-        titulo: TITULOS[evento],
-        mensaje: `${TITULOS[evento]} (${canal})`,
         canal,
-        tipo: "Automatica",
         estado: "Pendiente",
         cita_id: cita?.id_cita ?? null,
         evento,
+        actualizado: new Date(),
     }).catch((error) => {
         console.error("No se pudo registrar la notificación:", error.message);
         return null;
     });
 
     try {
-        const idExterno = await enviar();
+        await enviar();
         await fila?.update({
             estado: "Enviada",
-            id_externo: idExterno || null,
-            // En WhatsApp la entrega real la confirma el webhook; en correo se asume al enviar.
-            fecha_entrega: canal === "WhatsApp" ? null : new Date(),
+            actualizado: new Date(),
         });
     } catch (error) {
         console.error(`Falló la notificación por ${canal}:`, { code: error.code, message: error.message });
-        await fila?.update({ estado: "Error", error_envio: String(error.message).slice(0, 1000) });
+        await fila?.update({ estado: "Error", actualizado: new Date() });
     }
 };
 
 // Punto único para avisos de citas. Respeta las preferencias del usuario;
 // sin fila de configuración se aplican los valores por defecto del modelo.
 export async function notificar(usuario, cita, evento) {
-    if (!TITULOS[evento]) throw new Error("Evento de notificación no válido.");
+    if (!EVENTOS_VALIDOS.has(evento)) throw new Error("Evento de notificación no válido.");
 
     const preferencias = await ConfiguracionNotificacion.findOne({ where: { usuario_id: usuario.id_usuario } });
     const permitido = (campo) => !preferencias || Boolean(preferencias[campo]);

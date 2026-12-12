@@ -9,6 +9,7 @@ const camposSolicitud = ["decision_medicamentos", "version_prescripciones", "med
 const camposMedicamento = ["nombre_medicamento", "dosis", "frecuencia", "duracion"];
 const longitudesMedicamento = { nombre_medicamento: 150, dosis: 100, frecuencia: 100, duracion: 100 };
 const decisionesPermitidas = ["Requiere", "No requiere"];
+const versionPrescripcionesMaxima = 65535;
 
 function textoValido(valor, maximo) {
     return typeof valor === "string" && valor.trim().length > 0 && [...valor.trim()].length <= maximo;
@@ -28,7 +29,7 @@ export function validarSolicitudMedicamentos(cuerpo) {
         return { error: "La decisión debe ser Requiere o No requiere" };
     }
     if (!Number.isInteger(cuerpo.version_prescripciones)
-        || cuerpo.version_prescripciones < 0 || cuerpo.version_prescripciones > 4294967295) {
+        || cuerpo.version_prescripciones < 0 || cuerpo.version_prescripciones > versionPrescripcionesMaxima) {
         return { error: "version_prescripciones debe ser un entero no negativo válido" };
     }
     if (!Array.isArray(cuerpo.medicamentos)) {
@@ -137,7 +138,7 @@ export async function guardarMedicamentos(idCita, idUsuario, datos) {
         if (datos.version_prescripciones !== versionActual) {
             return { status: 409, mensaje: "La lista de medicamentos cambió en otra sesión. Consúltala nuevamente antes de guardar" };
         }
-        if (versionActual >= 4294967295) {
+        if (versionActual >= versionPrescripcionesMaxima) {
             return { status: 409, mensaje: "La versión de medicamentos alcanzó su límite; no se puede actualizar" };
         }
 

@@ -542,6 +542,13 @@ export const crearNuevaCita = async (req, res) => {
         const motivo =
             String(motivo_consulta || "").trim();
 
+        if ([...motivo].length > 100) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El motivo de consulta no puede superar los 100 caracteres."
+            });
+        }
+
         if (contieneLenguajeInapropiado(motivo)) {
 
             return res.status(400).json({
@@ -928,6 +935,13 @@ export const reprogramarCita = async (req, res) => {
             });
         }
 
+        if ([...motivo_reprogramacion.trim()].length > 100) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El motivo de reprogramación no puede superar los 100 caracteres."
+            });
+        }
+
 
         if (
             contieneLenguajeInapropiado(
@@ -1252,6 +1266,13 @@ export const cancelarCita = async (req, res) => {
             return res.status(400).json({
                 ok: false,
                 mensaje: "Debe indicar el motivo de la cancelación."
+            });
+        }
+
+        if ([...motivo_cancelacion.trim()].length > 100) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El motivo de cancelación no puede superar los 100 caracteres."
             });
         }
 

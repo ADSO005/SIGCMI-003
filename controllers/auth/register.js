@@ -189,7 +189,6 @@ const register = async (req, res) => {
       departamento: departamento || null,
       ciudad: ciudad || null,
       password: passwordHash,
-      terminos_condiciones: new Date(),
       token,
       token_expira: expiration
     });
