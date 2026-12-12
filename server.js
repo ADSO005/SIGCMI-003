@@ -36,7 +36,8 @@ asociarModelos();
 // =====================================
 
 app.use(modoMantenimiento);
-app.get(["/", "/homepage"], mostrarHomepage);
+app.get("/", (req, res) => res.redirect(`/homepage${req.originalUrl.slice(1)}`));
+app.get("/homepage", mostrarHomepage);
 
 app.use("/auth", userRoutes);
 app.use("/admin", adminRoutes);
